@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="学习助手">
+<meta name="theme-color" content="#6366f1">
+<title>智能学习助手</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'><defs><linearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' style='stop-color:%236366f1'/><stop offset='100%25' style='stop-color:%238b5cf6'/></linearGradient></defs><rect width='180' height='180' rx='36' fill='url(%23bg)'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='system-ui' font-size='72' font-weight='700'>学</text></svg>">
+<style>:root {
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --primary-dark: #4f46e5;
+  --primary-bg: rgba(99, 102, 241, 0.08);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.1);
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ===== App Container ===== */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* ===== Header ===== */
+.app-header {
+  flex-shrink: 0;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.header-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* ===== Chat Area ===== */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  padding-bottom: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===== Welcome ===== */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px 20px;
+  text-align: center;
+}
+
+.welcome-icon {
+  margin-bottom: 20px;
+}
+
+.welcome-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 400px;
+  margin-bottom: 20px;
+}
+
+.quick-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.quick-btn:hover, .quick-btn:active {
+  background: var(--primary-bg);
+  border-color: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.voice-hint {
+  margin-top: 8px;
+}
+
+.voice-hint p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ===== Messages ===== */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.message.user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.user-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-direction: row-reverse;
+  max-width: 85%;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-text {
+  background: var(--primary);
+  color: white;
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.message.assistant {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.assistant-area {
+  max-width: 95%;
+  width: 100%;
+}
+
+.assistant-text {
+  margin-bottom: 12px;
+}
+
+.ai-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.ai-text {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 4px 16px 16px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: var(--shadow);
+}
+
+.cursor {
+  animation: blink 1s step-end infinite;
+  color: var(--primary);
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ===== Questions Section ===== */
+.questions-section {
+  margin-top: 8px;
+}
+
+.questions-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-bottom: 12px;
+  padding-left: 4px;
+}
+
+/* ===== Question Card ===== */
+.quiz-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+
+.quiz-card:active {
+  box-shadow: var(--shadow-md);
+}
+
+.quiz-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quiz-badge {
+  background: var(--primary);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quiz-type {
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quiz-question-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.quiz-option:active {
+  background: var(--primary-bg);
+}
+
+.option-key {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.option-value {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+  flex: 1;
+  padding-top: 2px;
+}
+
+.answer-tag {
+  font-size: 11px;
+  color: var(--success);
+  font-weight: 600;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.quiz-option.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.quiz-option.correct .option-key {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.quiz-option.dim {
+  opacity: 0.5;
+}
+
+.reveal-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 1.5px dashed var(--primary-light);
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reveal-btn:active {
+  background: var(--primary);
+  color: white;
+  border-style: solid;
+}
+
+.answer-reveal {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--success-bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  border-left: 3px solid var(--success);
+}
+
+.answer-reveal.correct {
+  /* same as default */
+}
+
+/* ===== Input Area ===== */
+.input-area {
+  flex-shrink: 0;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+}
+
+.input-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 8px 12px;
+  transition: border-color 0.2s;
+}
+
+.input-container:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px var(--primary-bg);
+}
+
+.text-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  resize: none;
+  min-height: 24px;
+  max-height: 120px;
+  font-family: inherit;
+}
+
+.text-input::placeholder {
+  color: var(--text-muted);
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.voice-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.voice-btn:active, .voice-btn.listening {
+  background: var(--primary-bg);
+  color: var(--primary);
+}
+
+.listening-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.send-btn:disabled {
+  background: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.send-btn:not(:disabled):active {
+  background: var(--primary-dark);
+  transform: scale(0.95);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.input-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 768px) {
+  .app-container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .chat-area {
+    padding: 24px 24px 0;
+  }
+
+  .messages {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .welcome {
+    padding: 60px 24px 20px;
+  }
+
+  .input-area {
+    padding: 12px 24px calc(12px + var(--safe-bottom));
+  }
+}
+
+/* ===== Offline Banner ===== */
+.offline-banner {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  z-index: 20;
+}
+
+.welcome-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.voice-offline-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid var(--bg-card);
+}
+
+/* ===== Scrollbar ===== */
+.chat-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-area::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const ALL_QUESTIONS = [{"id":1,"question":"1、对考核不合格的医师，县级以上人民政府卫生健康主管部门可责令其","options":{"A":"辞退或解聘","B":"暂停执业活动六个月至一年","C":"接受相关专业培训","D":"注销并回收执业证书","E":"扣发当年工资及奖金"},"answer":"C"},{"id":2,"question":"2、违法主体因其违法行为所应承担的法律后果称为","options":{"A":"法律制裁","B":"法律责任","C":"违法行为","D":"制裁措施","E":"依法制裁"},"answer":"B"},{"id":3,"question":"3、患者应当遵守医疗秩序和医疗机构有关以下哪项的规定，如实提供与病情有关的信息，配合医务人员开展诊疗活动","options":{"A":"就诊、治疗、检查","B":"预约挂号、就诊、治疗","C":"预约挂号、治疗、检查","D":"预约挂号、就诊、检查","E":"预约挂号、就诊、治疗、检查"},"answer":"A"},{"id":4,"question":"4、《麻醉药品和精神药品管理条例》中说，国家对麻醉药品药用原植物以及麻醉药品和精神药品实行","options":{"A":"登记","B":"规范","C":"管理","D":"管制","E":"分册管理"},"answer":"D"},{"id":5,"question":"5、医学对人类发展发挥着重大作用，而卫生立法的前提条件是","options":{"A":"医学的存在和发展","B":"医学教育的发展","C":"科学技术的发展","D":"法律制度的建立","E":"加强法制建设"},"answer":"A"},{"id":6,"question":"6、县级以上人民政府卫生健康主管部门或者其委托的医疗卫生机构、行业组织应当按照医师执业标准，对医师进行何种考核","options":{"A":"职业道德和业务水平","B":"工作技能","C":"科研情况","D":"学习情况","E":"业务培训情况"},"answer":"A"},{"id":7,"question":"7、医疗机构发现甲类传染病应采取下列措施，除外指定场所进行医学观察和采取其他必要的预防措施","options":{"A":"对病人予以隔离治疗","B":"对疑似病人，确诊前在指定场所单独隔离治疗","C":"对医疗机构内的病人、病原携带者、疑似病人的密切接触者，在","D":"拒绝隔离治疗的，可以由公安机关协助采取强制隔离治疗措施","E":"采取紧急措施并予以公告"},"answer":"E"},{"id":8,"question":"8、《医疗事故处理条例》将医疗事故分为四级，它们是根据下列哪项而分","options":{"A":"患者病情严重程度","B":"患者患病的病种情况","C":"医疗事故的定性","D":"医疗事故的责任","E":"对患者人身造成的损害程度"},"answer":"E"},{"id":9,"question":"9、医患双方申请医疗纠纷行政调解的，卫生主管部门应当自受理之日起几个工作日内完成调解","options":{"A":"15","B":"30","C":"45","D":"60","E":"90"},"answer":"B"},{"id":10,"question":"10、根据《处方管理办法》规定，医师开出的哌醋甲酯用于治疗儿童多动症时，每张处方不得超过几日常用量","options":{"A":"1日","B":"5日","C":"15日","D":"20日","E":"30日"},"answer":"C"},{"id":11,"question":"11、心身疾病是","options":{"A":"心理社会因素引起的躯体疾病","B":"心理社会因素引起的精神疾病","C":"心理社会因素引起的神经症","D":"心理社会因素引起的生理反应","E":"心理社会因素引起的器官系统功能性反应"},"answer":"A"},{"id":12,"question":"12、教师一边讲课，一边观察学生反应的注意特性是","options":{"A":"注意广度","B":"注意稳定性","C":"注意分配","D":"注意转移","E":"注意深度"},"answer":"C"},{"id":13,"question":"13、关于心身关系，你认为最正确的是","options":{"A":"心身二元论","B":"心身统一论","C":"神灵支配论","D":"心身还原论","E":"心身平行论"},"answer":"B"},{"id":14,"question":"14、首先使用心理测验概念的人是","options":{"A":"卡特尔","B":"比奈","C":"韦克斯勒","D":"高尔顿","E":"韦克斯勒和高尔顿"},"answer":"A"},{"id":15,"question":"15、以提供心理支持为主要手段的心理治疗方法是","options":{"A":"支持性疗法","B":"行为疗法","C":"来访者中心疗法","D":"认知治疗","E":"合理情绪疗法"},"answer":"A"},{"id":16,"question":"16、有关心理应激的说法，以下正确的是","options":{"A":"其结果是适应不良","B":"必然引发相关疾病","C":"甚或导致人格变异","D":"是一种适应性反应","E":"有利于缓解紧张情绪"},"answer":"D"},{"id":17,"question":"17、精神分析师的任务就是在整个治疗过程中辨认并帮助病人克服","options":{"A":"梦境","B":"认知歪曲","C":"移情","D":"阻抗","E":"反移情"},"answer":"D"},{"id":18,"question":"18、下列疾病中哪项不属于心身疾病","options":{"A":"十二指肠溃疡","B":"抑郁症","C":"糖尿病","D":"支气管哮喘","E":"肺炎"},"answer":"B"},{"id":19,"question":"19、参加应激反应的关键性器官是","options":{"A":"心脏","B":"肾上腺","C":"前列腺","D":"甲状腺","E":"胰腺"},"answer":"B"},{"id":20,"question":"20、某人已被确诊为某病，而本人否认自己有病，此人角色行为的改变属于","options":{"A":"角色行为冲突","B":"角色行为减退","C":"角色行为强化","D":"角色行为缺如","E":"角色行为异常"},"answer":"D"},{"id":21,"question":"21、目前我国医学伦理学主要的研究方向是","options":{"A":"公民道德问题","B":"临床医学问题","C":"公共道德的学说和体系","D":"生命科学的发展","E":"医学实践中的道德问题"},"answer":"E"},{"id":22,"question":"22、医学伦理学尊重原则应除外的内容是","options":{"A":"公平分配卫生资源","B":"尊重病人及家属的自主性或决定","C":"尊重病人的知情同意权","D":"保守病人的秘密","E":"保护病人的隐私"},"answer":"A"},{"id":23,"question":"23、下述哪类患者对治疗措施有自主选择权","options":{"A":"年龄在10周岁以下的患者","B":"意识清醒的成年人","C":"处于昏迷状态的患者","D":"发作期的精神病患者","E":"老年性痴呆患者"},"answer":"B"},{"id":24,"question":"24、有严重缺陷的新生儿，其生死决定由谁作出最合适","options":{"A":"医生","B":"父母与医生共同商量决定","C":"有严重缺陷新生儿的父母","D":"法官","E":"以上都不对"},"answer":"B"},{"id":25,"question":"25、在下列各项中，违背卫生部颁布的人类辅助生殖技术伦理原则的是使用","options":{"A":"捐赠的精子","B":"亲属代孕","C":"卵胞浆内单精子注射","D":"捐赠的卵子","E":"植入前胚胎遗传学诊断"},"answer":"B"},{"id":26,"question":"26、关于涉及人体的临床医学研究，以下说法正确的是","options":{"A":"必须在开始之前提交伦理委员会审查","B":"在进行中必须提交伦理委员会审查","C":"必须在开始之后提交伦理委员会审查","D":"必须在完成之后提交伦理委员会进行监督","E":"只要遵守国际国内准则就无需提交伦理委员会审查"},"answer":"A"},{"id":27,"question":"27、在公正的内容原则中，进行公正分配的根据不包括","options":{"A":"根据个人能力","B":"根据对社会的贡献","C":"根据个人的地位","D":"根据科研价值","E":"根据个人需要"},"answer":"C"},{"id":28,"question":"28、临床医学研究中的知情同意原则，主要体现在","options":{"A":"受试者在没有任何压力和自愿状态下进行","B":"对无行为能力的受试者应获得监护人的同意","C":"向受试者提供研究目的、疗效、危险及保护措施的基本信息","D":"受试者是否接受试验有自由选择的权利","E":"以上都是"},"answer":"E"},{"id":29,"question":"29、能全面反映伦理学概念的是","options":{"A":"研究职业道德现象的科学","B":"研究社会现象和理论的科学","C":"研究社会公共道德的科学","D":"研究道德现象的科学","E":"研究家庭道德的科学"},"answer":"D"},{"id":30,"question":"30、执行脑死亡标准的伦理意义应除外","options":{"A":"弥补传统的死亡标准的不足","B":"有利于科学地判断死亡","C":"更体现了对生命的尊重","D":"直接地达到开展器官移植的目的","E":"客观上有利于节约卫生资源"},"answer":"D"},{"id":31,"question":"31、在儿科医患沟通中，以下哪一种看法是正确的","options":{"A":"患儿都听家长的，没有必要与患儿沟通","B":"患儿家属不是病人，不必与其沟通","C":"患儿与家属都必须进行沟通","D":"婴幼儿太小什么都不懂，没有必要进行沟通","E":"以上都不正确"},"answer":"C"},{"id":32,"question":"32、解释病情时，下列哪些来自患者的非言语信息提示可能需要先停下","options":{"A":"点头","B":"发愣","C":"目光专注","D":"会心微笑","E":"边听边记录"},"answer":"B"},{"id":33,"question":"33、属于语言的情感性的是哪项","options":{"A":"言语要清晰、语速适中","B":"语言内容严谨，符合伦理道德原则","C":"语言简洁、通俗、易懂","D":"言语中充满同情心和真诚","E":"言语要清晰、语速适中和语言简洁、通俗、易懂"},"answer":"D"},{"id":34,"question":"34、如果因为医生的错误发生医患纠纷，一些保险公司向医生推荐的道歉方法不包括","options":{"A":"以积极的方式来对待病人的投诉","B":"承认对病人造成的影响","C":"真诚地向病人道歉","D":"不倾听病人的诉说","E":"给予病人适当的经济赔偿"},"answer":"D"},{"id":35,"question":"35、医生向阑尾炎患者推荐手术治疗，患者要求保守治疗。针对双方对治疗的不同意见，以患者为中心沟通方式为","options":{"A":"使用医生的权威，要求患者必须接受手术治疗","B":"批评患者对自己的健康不负责任","C":"请患者签字，如果出现问题后果自负","D":"拒绝给患者继续治疗，要求其转院","E":"一起分析两种治疗的风险与收益"},"answer":"E"},{"id":36,"question":"36、以下哪项是医生有效治疗疾病的手段","options":{"A":"语言、药物、手术","B":"药物、手术、心理治疗、中医","C":"手术、放疗、物理治疗、心理治疗","D":"药物、手术、放疗、心理治疗","E":"药物、手术、中医"},"answer":"A"},{"id":37,"question":"37、为了让患者更好的记住医嘱，可以采用的方法不包括","options":{"A":"首先给出重要的信息","B":"给出具体的建议","C":"给出宽泛的建议","D":"按次序组织信息","E":"用患者理解的语言"},"answer":"C"},{"id":38,"question":"38、在问诊过程中，以下哪项做法是错误的","options":{"A":"使病人理解无误","B":"对病人的不良情绪立即批评","C":"不打断病人的思路","D":"不强迫病人回答有关隐私问题","E":"必须防止暗示性套问"},"answer":"B"},{"id":39,"question":"39、在接待患者初次就诊时，医生赢得患者及家属信任的关键是","options":{"A":"具备高超的医疗技术","B":"承诺以低廉的医疗费用给患者做诊断治疗","C":"打扮得体，仪表端庄，言谈从容不迫","D":"表达尊重、真诚、关爱及同情、理解","E":"以敷衍的态度给患者做诊断治疗"},"answer":"D"},{"id":40,"question":"40、提高病人依从性的方法不包括","options":{"A":"及时纠正病人的不良行为","B":"纠正病人对检查和治疗措施的错误认识","C":"建立融洽的医患关系","D":"提高病人对医嘱的理解和记忆程度","E":"教会病人自我监测"},"answer":"A"},{"id":42,"question":"42、在医学伦理学中，最古老、最有生命力的医德范畴是","options":{"A":"医疗义务","B":"医疗审慎","C":"医疗情感","D":"医疗良心","E":"医疗保密"},"answer":"E"},{"id":43,"question":"43、在下列医务人员的行为中，不符合有利原则的是","options":{"A":"与解除病人的疾苦有关","B":"可能解除病人的疾苦","C":"使病人受益且产生的副作用很小","D":"使病人受益，但却给别人造成了较大的伤害","E":"在人体试验中，可能使受试者暂不得益，但却使社会、后代受益"},"answer":"D"},{"id":44,"question":"44、门诊医生治疗患者，在使用左氧氟沙星静脉滴注过程中出现了皮疹，应该如何处理","options":{"A":"停止输液，让患者回家休息","B":"立刻停止输液，让患者就地休息观察，将该不良反应上报","C":"调低滴速，继续静滴","D":"加入地塞米松继续静滴","E":"以上都不是"},"answer":"B"},{"id":45,"question":"45、关于医德情感，以下正确的说法是","options":{"A":"它与医德义务无关","B":"它以医务人员个人的需要为前提","C":"它应能满足病人的一切需要","D":"它是医务人员的盲目冲动","E":"它是医务人员内心体验的自然流露"},"answer":"E"},{"id":46,"question":"46、医务工作者崇高的职业道德境界","options":{"A":"只体现在认识疾病的活动中","B":"只体现在治疗疾病的活动中","C":"只体现在认识疾病、治疗疾病的活动中","D":"只体现在家庭生活中","E":"与医学研究无关"},"answer":"C"},{"id":47,"question":"47、对化解医患冲突不利的是","options":{"A":"控制好自己的情绪","B":"为对方消气","C":"温和的语气","D":"探究式的问话","E":"立刻指出对方的问题"},"answer":"E"},{"id":48,"question":"48、关于医院的业绩观，下列正确的是","options":{"A":"保障医疗安全，提高服务水平","B":"经济效益至上","C":"医院规模越大越好","D":"社会效益是政府负责的事","E":"保障医务人员安全，提升医院业绩"},"answer":"A"},{"id":49,"question":"49、医德与医术的关系是医学道德为指导","options":{"A":"医术是最重要的，有了精湛医术必然有高尚医德","B":"医德是最重要的，有了高尚医德必然有精湛医术","C":"医德与医术密不可分，医学道德以医学技术为依托，医学技术以","D":"医德与医术没有关系，医德高尚的不一定是医术精湛的","E":"医德与医术没有关系，医术精湛的不一定是医德高尚的"},"answer":"C"},{"id":50,"question":"50、关于医务人员的同情感，以下错误的是","options":{"A":"它是医务人员发自内心的情感","B":"它是促使医务人员为患者服务的原始动力","C":"它是医德情感内容中低层次的情感","D":"它是责任感的基础","E":"它比责任感具有较大的稳定性"},"answer":"E"},{"id":1,"question":"1、对违反卫生法律法规施行行政处罚的机关是","options":{"A":"各级行政监察机关","B":"各级党的纪律检查部门","C":"各级人民法院","D":"各级人民检察院","E":"各级卫生行政主管部门"},"answer":"E"},{"id":2,"question":"2、乡村医生在执业活动中，不享有下列哪项权利","options":{"A":"进行一般医学处置，出具相应的医学证明","B":"对病人进行无条件临床试验治疗","C":"参与医学经验交流，参加专业学术团体","D":"在执业活动中，人格尊严、人身安全不受侵犯","E":"获取报酬"},"answer":"B"},{"id":3,"question":"3、国家鼓励部分公民率先献血，为树立社会新风尚作表率。他们是","options":{"A":"青年人、运动员、男性公民","B":"国家工作人员、现役军人和高等学校在校学生","C":"中共党员、共青团员、各民主党派成员","D":"中共党员、领导干部和先进分子","E":"全体公民"},"answer":"B"},{"id":4,"question":"4、2013年修订的《传染病防治法》中，乙类传染病不包括","options":{"A":"艾滋病与钩端螺旋体病","B":"登革热与炭疽","C":"布氏杆菌病与梅毒","D":"甲型H1N1流感","E":"人感染高致病性禽流感"},"answer":"D"},{"id":5,"question":"5、《中华人民共和国药品管理法》立法的核心目的是","options":{"A":"保证药品质量","B":"加强药品监督","C":"药品价格管理","D":"药品广告管理","E":"维护人民身体健康"},"answer":"E"},{"id":6,"question":"6、发生重大医疗纠纷的，医疗机构应当按照规定向以下哪个机关部门报告","options":{"A":"所在地省级以上地方人民政府卫生主管部门","B":"所在地市级以上地方人民政府卫生主管部门","C":"所在地县级以上地方人民政府卫生主管部门","D":"公安机关","E":"医疗机构行政主管部门"},"answer":"C"},{"id":7,"question":"7、传染病暴发流行时，必要时当地政府可以采取以下紧急措施，除了","options":{"A":"临时征用房屋、交通工具","B":"限制或者停止集市、集会、影剧院演出或者其他人群聚集的活动","C":"停工、停业、停课","D":"封闭被传染病病原污染的公共饮用水","E":"停止一切活动"},"answer":"E"},{"id":8,"question":"8、《中华人民共和国传染病防治法》明确规定的传染病防治方针是","options":{"A":"防治结合","B":"预防为主","C":"依靠科学","D":"分类管理","E":"控制为主"},"answer":"B"},{"id":9,"question":"9、下列哪项不是医疗机构应当在12小时内向当地卫生行政部门报告的重大医疗过失行为","options":{"A":"发生死亡的","B":"有重度残疾的","C":"有中度残疾的","D":"同时二人人身损害后果的","E":"同时三人人身损害后果的"},"answer":"D"},{"id":10,"question":"10、卫生健康主管部门和其他有关部门工作人员或者医疗卫生机构工作人员违反《中华人民共和国医师法》有关规定可能被追究刑事责任的情形不包括","options":{"A":"弄虚作假","B":"玩忽职守","C":"滥用职权","D":"徇私舞弊","E":"迟到早退"},"answer":"E"},{"id":11,"question":"11、Friedman等通过研究发现A型行为冠心病发病率是B型行为的","options":{"A":"2.37倍","B":"5.37倍","C":"23.7倍","D":"53.7倍","E":"537倍"},"answer":"A"},{"id":12,"question":"12、行为主义学习理论不包括C","options":{"A":"巴甫洛夫的经典条件反射理论","B":"桑代克的认知学习理论","C":"斯金纳的操作性条件作用理论","D":"班杜拉的社会学习理论","E":"桑代克的尝试错误说"},"answer":"B"},{"id":13,"question":"13、心理评估的基本方法是","options":{"A":"会谈法","B":"观察法","C":"调查法","D":"心理测验法","E":"作品分析法"},"answer":"B"},{"id":14,"question":"14、关于“心境障碍”，下列说法中不正确的是","options":{"A":"是一组精神障碍的总称","B":"是明显而持久的心境高涨或心境低落","C":"常伴有意志减退","D":"又称情感性精神障碍","E":"可有精神病性症状"},"answer":"C"},{"id":15,"question":"15、心理现象的发生具有以下哪个特点理现象质都具有心理现象","options":{"A":"生物体能接受外界刺激时，就产生了心理现象","B":"生物体对于外界反应具有感应性，表明出现了心理现象","C":"生物体对于具有生物学意义的信号能做出反应时，表明发生了心","D":"一切有生命的物质都具有心理现象","E":"生物体能接受外界刺激时，就产生了心理现象和一切有生命的物"},"answer":"C"},{"id":16,"question":"16、某些疾病其发病、发展、转归与治疗都与心理社会因素密切相关，这一组疾病称为","options":{"A":"精神疾病","B":"躯体疾病","C":"社会疾病","D":"心身疾病","E":"老年疾病"},"answer":"D"},{"id":17,"question":"17、对一个新编制的肺癌患者生活质量量表进行有效性评价，最佳方法为","options":{"A":"复核接受量表测试患者的病理学结果","B":"在同一批肺癌患者中进行前后两次测试","C":"在肺癌和肝癌患者中进行测试后找出不同","D":"请肺癌患者家属进行测试，记录完成时间","E":"在肺癌患者中与正在使用的标准化量表进行比较"},"answer":"E"},{"id":18,"question":"18、危重病人病情稳定后不愿意离开监护室，是何种心理防御的具体表现","options":{"A":"转移","B":"退化","C":"反向","D":"否认","E":"逆反"},"answer":"B"},{"id":19,"question":"19、闻到苹果香味，看到苹果红色外观，触摸苹果光滑的果皮等所引起的心理活动是","options":{"A":"感觉","B":"知觉","C":"感受性","D":"感觉阈限","E":"知觉和感受性"},"answer":"A"},{"id":20,"question":"20、下列哪一项与心身疾病的诊断无关","options":{"A":"器质性病变的临床特点","B":"有明确的心理社会因素参与发病","C":"排除神经症或精神病","D":"单纯生物医学措施疗效甚微","E":"由某种躯体疾病引发心理障碍"},"answer":"E"},{"id":21,"question":"21、医学伦理学是研究什么的一门学科","options":{"A":"行为方式","B":"医学道德","C":"法律规范","D":"科研方法","E":"医疗行为"},"answer":"B"},{"id":22,"question":"22、下列哪一项说法是错误的福","options":{"A":"行善原则与人体试验是相矛盾的","B":"行善原则是指为了病人的利益应施加的好处","C":"行善原则要求医务人员不伤害病人，而且要促进他们的健康和幸","D":"行善原则比不伤害原则更加广泛","E":"行善原则与人体试验是不矛盾的"},"answer":"A"},{"id":23,"question":"23、避免高科技在医学中应用出现负效应的主要办法是","options":{"A":"结合患者的经济条件","B":"掌握高科技使用的范围","C":"加强高科技在医学中使用的伦理学教育","D":"关心病人，减少不必要检查","E":"注意生态环境的保护"},"answer":"C"},{"id":24,"question":"24、关于医学伦理学基本原则的说法，以下正确的是","options":{"A":"四个基本原则中不伤害原则是最重要的","B":"在实际应用中，这四个原则只有在不冲突的情况下才有效","C":"四个基本原则中有利原则是最重要的","D":"这四个原则中公正原则是最不重要的","E":"这四个原则之间存在冲突的情况，需要具体判断"},"answer":"E"},{"id":25,"question":"25、关于对受试者产生意外损伤的公平赔偿应遵循的原则，下列哪项除外","options":{"A":"事实清楚","B":"责任分明","C":"结论准确","D":"照顾弱者","E":"赔偿有章"},"answer":"D"},{"id":26,"question":"26、当医师进行试验性临床医疗时，应当","options":{"A":"经医院批准","B":"征得本人同意","C":"征得患者本人或者其家属同意","D":"经医院批准并征得患者本人或者其家属同意","E":"经科室批准"},"answer":"D"},{"id":27,"question":"27、医学伦理学的核心问题是","options":{"A":"医务人员之间的关系","B":"医务人员与患者的关系","C":"医务人员与社会之间的关系","D":"医务人员与科学发展之间的关系","E":"医务人员与患者家属的关系"},"answer":"B"},{"id":28,"question":"28、以下哪项是医学伦理学的特征之一","options":{"A":"灵活性","B":"集体性","C":"继承性","D":"组织性","E":"非规范性"},"answer":"C"},{"id":29,"question":"29、关于实施人类辅助生殖技术的伦理原则，以下不恰当的是","options":{"A":"知情同意的原则","B":"控制商品化的原则","C":"互盲和保密的原则","D":"维护社会公益的原则","E":"自愿的原则"},"answer":"B"},{"id":30,"question":"30、医学伦理原则不含","options":{"A":"不伤害","B":"公正","C":"尊重","D":"胆识","E":"有利"},"answer":"D"},{"id":31,"question":"31、沟通时不良的肢体姿态与动作不包括以下哪项","options":{"A":"抖动双腿","B":"双臂抱于胸前","C":"向窗外看","D":"前倾坐位","E":"摇头晃脑"},"answer":"D"},{"id":32,"question":"32、医生和患者交谈时，医生的哪种目光是适当的","options":{"A":"目光长久直视患者","B":"不时的注意患者面部和全身","C":"回避患者视线，仅瞬间目光接触","D":"避免目光接触","E":"注视患者脸部以外的地方"},"answer":"B"},{"id":33,"question":"33、遇到难缠患者时，下列哪项措施欠妥疗及药物缓解应对方要求","options":{"A":"对于表现极端焦虑或富有侵犯性的患者，应考虑是否需要心理治","B":"在应付难缠患者时，医生应该坚守住底线，不能无原则让步","C":"医生感到一个人难解决时，应寻求同事或医院的帮助","D":"为了不影响医院整体工作，准备与患者及家属协商私下解决，答","E":"热情服务，详细查体，委婉地给予合理建议"},"answer":"D"},{"id":34,"question":"34、医生和患者讨论治疗方案实施中的障碍，其作用是","options":{"A":"患者对治疗更恐惧，不愿接受","B":"针对可能出现的问题有应对预案","C":"让患者知道医生也有顾虑","D":"让医生知道患者是否有焦虑或抑郁","E":"减少医生对治疗的责任"},"answer":"B"},{"id":35,"question":"35、开放式提问可让回答者自由发挥，适用于答案较多、较复杂的问题。以下哪项属于开放式提问","options":{"A":"早晨醒来时会有头痛吗","B":"跟我谈谈你的头痛吧","C":"昨天你头痛了吗","D":"哪些情况会使你的头痛加重或减轻","E":"你的头痛是在左侧还是在右侧"},"answer":"B"},{"id":36,"question":"36、以下哪项是构成医患交往障碍患者方面的因素","options":{"A":"医生对患者的关注不够","B":"医务人员对患者的偏见","C":"医生对个人功利的过分追求","D":"患者对医务人员过高的期望值","E":"医务人员的医德医风问题"},"answer":"D"},{"id":37,"question":"37、针对患者治疗期间可能出现的紧急情况，需要进行的沟通是","options":{"A":"无法预测和事先沟通","B":"安排对患者的定期随访","C":"提供紧急情况时获得医疗救助的途径","D":"告诉患者要坚强和乐观面对","E":"交代患者家属细心照料和督促治疗"},"answer":"C"},{"id":38,"question":"38、与患者的非语言沟通技巧中，最直接也最常用的是","options":{"A":"目光凝视","B":"面部表情","C":"身体姿势及直接的身体接触","D":"肢体动作","E":"与患者之间的空间距离与位置"},"answer":"B"},{"id":39,"question":"39、在医生不打断的情况下，多数患者叙述完病史大约需要几分钟","options":{"A":"半分钟","B":"1分钟","C":"1分钟半","D":"2分钟","E":"3分钟"},"answer":"D"},{"id":40,"question":"40、下面哪项技能对于了解患者病情无益","options":{"A":"开放式问话方式","B":"打断病人诉说","C":"了解病人的期望","D":"倾听病人的叙述","E":"向知情人或陪诊者询问"},"answer":"B"},{"id":41,"question":"41、医师在执业活动中的义务不包括","options":{"A":"遵守技术操作规范","B":"保护患者隐私","C":"提高专业技术水平","D":"宣传推广与岗位相适应的健康科普知识","E":"无条件加班"},"answer":"E"},{"id":42,"question":"42、下列哪项不属于病人的义务","options":{"A":"保持、恢复健康","B":"积极接受、配合诊治","C":"对病情保密的义务","D":"支持医学科学发展","E":"遵守医院规章制度"},"answer":"C"},{"id":43,"question":"43、医患关系是一种","options":{"A":"互利关系","B":"义务关系","C":"信托关系","D":"权利关系","E":"共勉关系"},"answer":"C"},{"id":44,"question":"44、对医务人员的职业情绪要求主要是","options":{"A":"悲喜有节制","B":"永远快乐","C":"积极而稳定","D":"心境平和","E":"爱憎分明"},"answer":"C"},{"id":45,"question":"45、医疗机构施行手术、特殊检查或特殊治疗时，如果无法取得患者意见又无家属或关系人在场，应该后实施负责人员的批准后实施","options":{"A":"经治医师提出医疗处置方案，在取得县级以上卫生行政部门批准","B":"经治医师提出医疗处置方案，在取得医疗机构负责人或者被授权","C":"经治医师提出医疗处置方案，在取得群众认可后实施","D":"经治医师提出医疗处置方案，在取得第三者证实有效后实施","E":"经治医师根据医疗处置方案，在取得同行讨论批准后实施"},"answer":"B"},{"id":46,"question":"46、“严谨”指医务人员严肃的科学态度以及","options":{"A":"谨慎的工作作风","B":"公正的处理各种人际关系","C":"严格的要求自己","D":"刻苦的钻研精神","E":"满足患者的一切要求"},"answer":"A"},{"id":47,"question":"47、关于医德评价，以下说法错误的是","options":{"A":"医德评价的主体有两种：他人和自己","B":"进行医德评价的标准依据每个人不同而不同","C":"医德评价是医德原则和规范转化为医务人员行为的中介和桥梁","D":"进行医德评价不能只看行为的客观效果","E":"医德评价的方式有社会舆论、内心信念和传统习俗"},"answer":"B"},{"id":48,"question":"48、现代医学模式是指","options":{"A":"生物-心理-社会医学模式","B":"生物医学模式","C":"高新技术医学模式","D":"整体医学模式","E":"分子医学模式"},"answer":"A"},{"id":49,"question":"49、构成医疗事故的主观方面应当是","options":{"A":"疏忽大意的过失","B":"正常操作下的意外事故","C":"违反卫生法规和诊疗护理规范、常规的责任过失","D":"技术水平欠缺的技术过失","E":"过于自信的过失"},"answer":"C"},{"id":50,"question":"50、临床医学研究中的知情同意原则，主要体现在","options":{"A":"受试者在没有任何压力和自愿状态下进行","B":"对无行为能力的受试者应获得监护人的同意","C":"向受试者提供研究目的、疗效、危险及保护措施的基本信息","D":"受试者是否接受试验有自由选择的权利","E":"以上都是"},"answer":"E"},{"id":1,"question":"1、疫情报告是指按照有关法律、法规、规章的相关内容对以下哪项进行传染病报告","options":{"A":"程序","B":"方式","C":"内容和时间","D":"内容、程序、方式和时限","E":"时限"},"answer":"D"},{"id":2,"question":"2、医学会或者司法鉴定机构接受委托从事医疗损害鉴定，应当由以下哪项进行鉴定","options":{"A":"鉴定事项所涉专业的临床医学、法医学等专业人员","B":"负责医疗事故技术鉴定工作的医学会组织","C":"医疗卫生专业技术人员","D":"法医","E":"医患双方在其他医学会建立的专家库中的专家"},"answer":"A"},{"id":3,"question":"3、医疗纠纷，是指医患双方因以下哪项引发的争议","options":{"A":"医疗质量","B":"诊疗活动","C":"服务态度","D":"医疗事故","E":"诊疗价格"},"answer":"B"},{"id":4,"question":"4、《中华人民共和国执业医师法》规定医师应当具备良好的","options":{"A":"科研能力和技术水平","B":"职业道德和医疗执业水平","C":"医疗教学水平和医疗执业水平","D":"合法的行医条件","E":"业务能力和水平"},"answer":"B"},{"id":5,"question":"5、根据《药品管理法》规定，发现可能与用药有关的严重不良反应，必须及时向当地哪个部门报告","options":{"A":"国家卫生部和药品监督管理部门","B":"省、自治区、直辖市人民政府药品监督管理部门和卫生行政部门","C":"市级人民政府药品监督管理部门和卫生行政部门","D":"县级人民政府药品监督管理部门和卫生行政部门","E":"区级人民政府药品监督管理部门和卫生行政部门"},"answer":"B"},{"id":6,"question":"6、根据《医疗事故处理条例》规定，医患双方对患者的死因有异议时，应在患者死亡后多长时间之内进行尸检，如具备冻存条件的，可以延长至多长时间","options":{"A":"24小时；5天","B":"24小时；7天","C":"48小时；7天","D":"48小时；5天","E":"72小时；10天"},"answer":"C"},{"id":7,"question":"7、医患双方选择协商解决医疗纠纷的，应当在专门场所协商，不得影响正常医疗秩序。医患双方人数较多的，应当推举代表进行协商，每方代表人数不超过","options":{"A":"2人","B":"3人","C":"4人","D":"5人","E":"7人"},"answer":"D"},{"id":8,"question":"8、《医疗纠纷预防和处理条例》自何时起施行","options":{"A":"2017年10月1日","B":"2018年11月1日","C":"2018年10月1日","D":"2018年12月1日","E":"2018年1月1日"},"answer":"C"},{"id":9,"question":"9、由县级以上人民政府报经上一级政府决定，可以在传染病流行时采取的紧急措施是K印","options":{"A":"隔离治疗","B":"强制隔离","C":"指定场所进行医学观察","D":"停工、停业、停课","E":"实施交通检疫"},"answer":"D"},{"id":10,"question":"10、法定传染病以外的其他传染病，根据其暴发、流行情况和危害程度，需要列入乙类、丙类传染病的，应当由下列哪个部门决定","options":{"A":"国务院","B":"国务院卫生行政部门","C":"省级以上人民政府","D":"省级以上人民政府卫生行政部门","E":"国家疾病控制中心"},"answer":"B"},{"id":11,"question":"11、通常，为处于急性情绪危象甚至精神崩溃或企图自杀的人提供的心理咨询形式为","options":{"A":"门诊心理咨询","B":"信函心理咨询","C":"电话心理咨询","D":"专题心理咨询","E":"网上心理咨询"},"answer":"C"},{"id":12,"question":"12、提出需要层次理论的心理学家是","options":{"A":"马斯洛","B":"勒温","C":"默里","D":"罗杰斯","E":"默里和罗杰斯"},"answer":"A"},{"id":13,"question":"13、人本主义理论强调","options":{"A":"生物性制约","B":"人的自我实现","C":"矫治情绪障碍","D":"经典条件反射","E":"重塑认知信念"},"answer":"B"},{"id":14,"question":"14、关于心理评估的作用，以下说法错误的是","options":{"A":"可以了解不同个体的心理特征","B":"可以作为心理干预的重要资料","C":"可以用于心身疾病的研究","D":"可以比较治疗前后的状态变化","E":"可以用于精神疾病的确诊"},"answer":"E"},{"id":15,"question":"15、医学心理学对下列各项具有重要性，但除外7品答题卡","options":{"A":"现代医学模式的建立","B":"预防疾病战略转变","C":"临床工作需要","D":"改善医患关系","E":"卫生经济学需要"},"answer":"E"},{"id":16,"question":"16、一个人到陌生环境中所面临的各种文化冲突属于","options":{"A":"躯体性应激源","B":"心理性应激源","C":"社会性应激源","D":"文化性应激源","E":"环境性应激源"},"answer":"D"},{"id":17,"question":"17、关于人格的相对稳定性原则，以下不正确的说法是常轨道","options":{"A":"每个人的心理特征随时都可以改变","B":"当一个人的人格发生突然改变，那么他的精神活动一定偏离了正","C":"可以作为区分心理活动正常与异常的标准","D":"在没有重大外在变化的情况下，人格特征一般是不会改变的","E":"人格具有稳定性"},"answer":"A"},{"id":18,"question":"18、属于症状评定量表的一项是","options":{"A":"SCL-90","B":"MMPI","C":"EPQ","D":"16PF","E":"EPQ和16PF"},"answer":"A"},{"id":19,"question":"19、能够反映治疗关系转向人与人的关系，而不是治疗者与病人的关系的疗法是","options":{"A":"支持性疗法","B":"行为疗法","C":"来访者中心疗法","D":"认知治疗","E":"合理情绪疗法"},"answer":"C"},{"id":20,"question":"20、同理心与同情心的重叠，称之为","options":{"A":"关心","B":"爱心","C":"共情","D":"移情","E":"关心和爱心"},"answer":"C"},{"id":21,"question":"21、患者有意识或无意识地回避某些敏感话题，称为","options":{"A":"移情","B":"压抑","C":"自卫机制","D":"阻抗","E":"回避"},"answer":"D"},{"id":22,"question":"22、关于医学伦理学的任务，以下错误的是","options":{"A":"反映社会对医学的需求","B":"为医学的发展导向","C":"为符合道德的医学行为辩护","D":"努力解决医学活动中产生的伦理问题","E":"满足患者的所有要求和利益"},"answer":"E"},{"id":23,"question":"23、以下哪项不属于生殖技术的伦理问题","options":{"A":"谁应该是孩子的父母","B":"影响后代的健康成长","C":"导致人类伦理关系的混乱","D":"影响人类基因的纯洁性","E":"商品化问题"},"answer":"D"},{"id":24,"question":"24、以下哪项不属于人体试验","options":{"A":"强迫试验","B":"动物试验","C":"志愿试验","D":"自我试验","E":"天然试验"},"answer":"B"},{"id":25,"question":"25、社会主义市场经济条件下加强医学伦理教育的必要性主要取决于","options":{"A":"公正分配医药卫生资源的要求","B":"实现医疗活动道德价值的要求","C":"协调医际关系的要求","D":"合理解决卫生劳务分配问题的要求","E":"正确处理市场经济对医学服务正、负双重效应的要求"},"answer":"E"},{"id":26,"question":"26、在通常情况下，手术治疗前最重要的伦理原则是","options":{"A":"安慰家属","B":"检查周全","C":"减轻病人的疑虑","D":"知情同意","E":"确定手术方式"},"answer":"D"},{"id":27,"question":"27、知情同意伦理原则的含义是","options":{"A":"让病人了解有关医疗信息","B":"让病人自主选择医疗方案","C":"病人无条件服从医务人员提出的医疗方案","D":"病人在知情基础上对医疗方案做出自主选择","E":"让病人了解疾病转归"},"answer":"D"},{"id":28,"question":"28、当妊娠危及胎儿母亲的生命时，可允许行人工流产或引产。这符合","options":{"A":"行善原则","B":"公正原则","C":"不伤害原则","D":"尊重原则","E":"自主原则"},"answer":"C"},{"id":29,"question":"29、安乐死的分类中，医务人员采取某种措施加速病人死亡称为","options":{"A":"自愿安乐死","B":"非自愿安乐死","C":"消极安乐死","D":"主动安乐死","E":"被动安乐死"},"answer":"D"},{"id":30,"question":"30、人类辅助生殖技术的目的是","options":{"A":"商业化","B":"演进性优生","C":"有利于未婚男女生儿育女","D":"使不育夫妇妊娠","E":"控制人口数量"},"answer":"D"},{"id":31,"question":"31、关于患者参与医疗决策的积极意义，以下说法错误的是","options":{"A":"提高患者依从性","B":"激发患者的自主意识","C":"体现以患者为中心","D":"引起患者的逆反","E":"提高患者满意度"},"answer":"D"},{"id":32,"question":"32、对医患之间信托关系的正确理解是","options":{"A":"陌生人关系","B":"不同于一般陌生人关系","C":"类似于陌生人关系","D":"父子关系","E":"主动-被动关系"},"answer":"B"},{"id":33,"question":"33、医生：“您的肌肉疼痛可以通过锻炼得到缓解。”患者：“这对别人可能有用，但它不适合我。”此时使用哪一种方法继续会谈可能最有效","options":{"A":"“不会的，对于您一定同样有效。”","B":"“您这么说就不对了，我可以举出很多成功的例子。，","C":"“您是不是怕疼啊？这可不像是成年人说的话。，","D":"“您怎么会这么认为呢？能跟我说说吗？”","E":"“您如果不信可以问问别的病人。”"},"answer":"D"},{"id":34,"question":"34、以下哪项可称为“棘手病人”","options":{"A":"喜欢挑战医生的病人","B":"文化程度低下的病人","C":"人际关系有障碍的病人","D":"想知道更多的病人","E":"希望同医生展开讨论的人"},"answer":"C"},{"id":35,"question":"35、以下哪一条件可以提高患者依从性印7品答题卡","options":{"A":"患者遗忘医生交待的信息","B":"患者和医生对疾病的看法不一致","C":"患者对医生护士不满意","D":"患者感觉自身更为权威","E":"患者和医生对治疗达成一致"},"answer":"E"},{"id":36,"question":"36、医患关系的重要性不包括","options":{"A":"提高病人依从性","B":"有利于医患关系模式转变为共同参与型","C":"造就良好的心理气氛","D":"提高病人的社交能力","E":"本身就是一种治疗手段"},"answer":"D"},{"id":37,"question":"37、解释病情当中，患者面露困惑、欲言又止，恰当的做法是","options":{"A":"继续解释需要告诉患者的信息","B":"停下来，请患者休息一会","C":"停下来，要求患者的家属到场","D":"重新从头说起，再讲一遍","E":"停下来，询问患者有什么问题"},"answer":"E"},{"id":38,"question":"38、轻度智力低下是指智商（韦氏智力量表划分标准）在「1分","options":{"A":"85~115","B":"70~85","C":"55~70","D":"40~55","E":"25~40"},"answer":"C"},{"id":39,"question":"39、有关医患沟通的认识，以下哪项是错误的","options":{"A":"医患之间要相互信任","B":"治疗责任是由医生承担的","C":"医务人员对病人要有同情心","D":"医务人员必须尊重病人的隐私","E":"医患沟通是双向性的"},"answer":"B"},{"id":40,"question":"40、医患关系中的“医”是指","options":{"A":"医师和护士","B":"医疗机构及其管理人员","C":"医技人员","D":"医院后勤人员","E":"以上全部"},"answer":"E"},{"id":41,"question":"41、在医务人员的诊治活动中，下列行为符合不伤害原则的是","options":{"A":"实施的诊治手段是无益的，但病人也无明显痛苦","B":"实施的诊治手段是不必要的，但可避免医患纠纷","C":"实施的诊治手段有一些不适，但符合适应证","D":"实施的诊治手段对病人有益，但是在强迫下进行的","E":"实施的诊治手段是禁忌的，但是病人要求进行的"},"answer":"C"},{"id":42,"question":"42、下列各项中能反映医学本质特征的是","options":{"A":"人才","B":"技术","C":"设备","D":"管理","E":"道德"},"answer":"E"},{"id":43,"question":"43、我国医德思想的核心是","options":{"A":"精益求精","B":"至意深心","C":"仁爱精神","D":"尊师重道","E":"诚信待人"},"answer":"C"},{"id":44,"question":"44、未经批准非医师行医的，县级以上人民政府卫生健康主管部门可予以的处罚方式包括下的罚款","options":{"A":"取缔活动地点","B":"没收违法所得和药品、医疗器械，并处违法所得二倍以上十倍以","C":"吊销执业医师","D":"十万元以下的经济罚款","E":"对当事认处以行政拘留"},"answer":"B"},{"id":45,"question":"45、医师在执业活动中不享有的权利是","options":{"A":"获得符合国家规定标准的执业基本条件和职业防护装备","B":"参加专业学术团体","C":"对患者进行无条件临床实验治疗","D":"在执业范围内进行疾病诊查和治疗","E":"接受继续医学教育和专业培训"},"answer":"C"},{"id":46,"question":"46、医学科研道德是医学科研工作的灵魂，关于它的意义，下列哪项是错误的","options":{"A":"是促进医学科学发展的动力","B":"能保证医学科学研究的正确方向","C":"是创造优良科研环境的重要保证","D":"是推进医学研究成果向产业化发展的重要条件","E":"是取得科研成功的重要前提"},"answer":"D"},{"id":47,"question":"47、医疗机构应当按照国务院卫生主管部门制定的医疗技术临床应用管理规定，开展以下哪项服务，保障临床应用安全，降低医疗风险","options":{"A":"与其技术能力相适应的医疗技术","B":"医疗新技术","C":"技术水平绝对成熟的","D":"大众认可的的医疗技术","E":"医院特色技术"},"answer":"A"},{"id":48,"question":"48、对急危患者，医师应当采取的措施是","options":{"A":"一般措施","B":"相应措施","C":"紧急措施","D":"强制措施","E":"报请上级决定采取何种措施"},"answer":"C"},{"id":49,"question":"49、承担传染病防治职责的机构是","options":{"A":"医疗机构","B":"疾病预防控制机构","C":"保健机构","D":"康复机构","E":"计划生育服务机构"},"answer":"A"},{"id":50,"question":"50、医生在从医生涯中，持续感到职业压力与疲累。以下哪一项不是有效的舒缓压力的方法","options":{"A":"经常锻炼","B":"保证充足睡眠","C":"加倍努力追求业务精益求精","D":"经常与朋友及家人分享感受","E":"合理安排工作时间"},"answer":"C"},{"id":1,"question":"1、为规范医疗机构从业人员行为，根据医疗卫生有关法律法规、规章制度，结合医疗机构实际。卫生部、国家食品药品监督管理局、国家中医药管理局于2012年6月印发了《医疗事故处理条例》《侵权责任法》D、医德准则","options":{"A":"《医疗机构从业人员行为规范》","B":"《","E":"医疗制度"},"answer":"A"},{"id":2,"question":"2、以不正当手段取得医师执业证书，由发给证书的卫生健康主管部门给予的行政处罚是","options":{"A":"批评教育","B":"停业整顿","C":"予以撤销","D":"降级、降职","E":"警告、记过"},"answer":"C"},{"id":3,"question":"3、对考核不合格的医师，县级以上人民政府卫生健康主管部门应当责令其暂停执业活动时长为","options":{"A":"一年","B":"一年到二年","C":"三个月以下","D":"一个月","E":"三个月到六个月"},"answer":"E"},{"id":4,"question":"4、《医疗事故处理条例》规定患者在发生医疗纠纷的时候可以封存和复印病历，下列资料中哪项属于可以封存但不能复印的病历资料","options":{"A":"会诊记录","B":"门诊病历","C":"手术及麻醉记录单","D":"病理报告单","E":"化验报告单"},"answer":"A"},{"id":5,"question":"5、未经批准擅自开办医疗机构行医应承担的行政责任主要是","options":{"A":"经济补偿","B":"赔礼道歉","C":"赔偿责任","D":"行政处分","E":"行政处罚"},"answer":"E"},{"id":6,"question":"6、在下列情形中，应当被注销执业医师注册的是","options":{"A":"终止医师执业活动满一年的","B":"在医疗事故中负有民事赔偿责任的","C":"受罚款行政处罚的","D":"受暂停执业6个月行政处罚的","E":"构成医疗事故罪而被判处刑罚的"},"answer":"E"},{"id":7,"question":"7、突发公共卫生事件不包括","options":{"A":"突然发生重大传染病疫情","B":"重大职业中毒","C":"重大食物中毒","D":"冠心病经常突然发作","E":"1988年上海甲肝暴发"},"answer":"D"},{"id":8,"question":"8、医务人员在医疗活动中发生医疗事故争议，应当立即向","options":{"A":"所在科室报告","B":"所在医院医务部门报告","C":"所在医疗机构医疗质量监控部门报告","D":"所在医疗机构的主管负责人报告","E":"当地卫生行政机关报告"},"answer":"A"},{"id":9,"question":"9、发生以下何项重大医疗过失行为时，医疗机构应向所在地卫生行政部门报告","options":{"A":"可能是二级以上医疗事故的","B":"可能是三级医疗事故的","C":"患者因病死亡的","D":"导致1人人身损害后果的","E":"导致2人人身损害后果的"},"answer":"A"},{"id":10,"question":"10、医疗机构执业登记的主要事项不包括","options":{"A":"名称、地址、主要负责人","B":"所有制形式","C":"诊疗科目、床位","D":"注册资金","E":"国外合作情况"},"answer":"E"},{"id":11,"question":"11、在以下疾病中，不能首选家庭治疗的是","options":{"A":"心身障碍","B":"夫妻与婚姻冲突","C":"性虐待","D":"精神病性障碍恢复期","E":"骨折后恢复期"},"answer":"C"},{"id":12,"question":"12、人把直接作用于感官的客观事物的各种属性或各个部分作为整体反映的知觉特征是","options":{"A":"知觉整体性","B":"知觉选择性","C":"知觉理解性","D":"知觉恒常性","E":"知觉感悟性"},"answer":"A"},{"id":13,"question":"13、个体自我意识发展的开始时期是","options":{"A":"婴儿期","B":"幼儿期","C":"学龄期","D":"青春期","E":"成人期"},"answer":"B"},{"id":14,"question":"14、胆汁质气质的人，其高级神经活动类型属于","options":{"A":"强、均衡、灵活的活泼型","B":"强、均衡、不灵活的安静型","C":"强、不均衡、灵活的兴奋型","D":"弱、不均衡、不灵活的抑制型","E":"弱、均衡、灵活的灵活型"},"answer":"C"},{"id":15,"question":"15、“比奈-西蒙量表”属于一种","options":{"A":"智力测验","B":"人格测验","C":"神经心理测验","D":"评定量表","E":"投射测验"},"answer":"A"},{"id":16,"question":"16、Lazarus将个体对生活事件的认知评价过程分为初级评价和次级评价。初级评价阶段回答的问题是以抢","options":{"A":"“什么样的选择最可行？”","B":"“我可以用哪些策略来减轻压力？”","C":"“这件事对我意味着什么？","D":"“有效吗？’","E":"“什么样的选择最可行和有效吗？"},"answer":"C"},{"id":17,"question":"17、认为治疗师应该首先通过来访者的自动想法发现他们的核心认知图式，然后进行图式重组的心理学家是","options":{"A":"贝克","B":"Ellis","C":"华生","D":"麦生保","E":"罗杰斯"},"answer":"A"},{"id":18,"question":"18、根据《处方管理办法》规定，医疗机构应当对出现超常处方几次以上且无正当理由的医师提出警告，并限制其处方权1品答题卡","options":{"A":"2次","B":"3次","C":"4次","D":"5次","E":"6次"},"answer":"B"},{"id":19,"question":"19、对心理实质正确全面的理解是","options":{"A":"是人脑对客观现实的主观能动反映","B":"心理是客观现实的反映","C":"心理是主观想象的反映","D":"心理是客观现实的主观反映","E":"心理是想什么反映什么"},"answer":"A"},{"id":20,"question":"20、充分发展个人潜能并获得最高个人成就的需要称为","options":{"A":"生理需要","B":"安全需要","C":"归属和爱的需要","D":"尊重需要","E":"自我实现的需要"},"answer":"E"},{"id":21,"question":"21、医学模式转变对医学伦理学产生的影响是","options":{"A":"医学更加专业化","B":"医疗技术复杂化","C":"研究的范围和深度扩大","D":"医患关系复杂化","E":"医学更加专业化和医疗技术复杂化"},"answer":"C"},{"id":22,"question":"22、目前，我国禁止的生殖技术是","options":{"A":"人工授精","B":"同源人工授精","C":"异源人工授精","D":"无性生殖","E":"体外受精"},"answer":"D"},{"id":23,"question":"23、关于人体试验的第一个伦理学文献是D、《东京宣言》","options":{"A":"《赫尔辛基宣言》","B":"《纽伦堡法典》","C":"《日内瓦宣言》","E":"《夏威夷宣言》"},"answer":"B"},{"id":24,"question":"24、人体试验的目的应该是印","options":{"A":"通过促进医学科学的发展而改善人类环境、造福人类","B":"服务于战争与时局","C":"满足个人的研究兴趣","D":"服务于所在医院的需要","E":"服务于研究所发展的需要"},"answer":"A"},{"id":25,"question":"25、医学模式转变在医学伦理方面的重要性是","options":{"A":"促进了医学思维方式的变革","B":"提高了社会防治疾病的地位","C":"实现了在更高层次上对人的健康的全面关怀","D":"加速了祖国医学的整理和提高","E":"促进了医师知识结构的现代化"},"answer":"C"},{"id":26,"question":"26、关于临床决策的认识，下列正确的是","options":{"A":"医学伦理学是正确决策的保证","B":"临床决策是单纯的技术决策","C":"临床决策是单纯的伦理决策","D":"临床决策有时是技术的，有时是伦理的","E":"技术决策和伦理决策在临床决策中很难达到统一"},"answer":"A"},{"id":27,"question":"27、以下符合临终关怀伦理原则的做法是弃治疗","options":{"A":"想方设法延长病人的生命，以使其获得更长的寿命","B":"研制更加安全可靠的药物，帮助病人安详辞世","C":"由于临终病人生命质量通常都比较低，没有幸福可言，应及早放","D":"努力减轻临终病人的身体疼痛和心理不适，提高其生命质量","E":"以上都不是"},"answer":"D"},{"id":28,"question":"28、在我国开展人类辅助生殖技术，下列各项中符合卫生部制定的伦理原则的是","options":{"A":"一名供精者给5名以上的妇女受孕","B":"给单身妇女实施人工授精","C":"不得实施非医学需要的性别选择","D":"对供精者实施商品化","E":"由医务人员做主对剩余的胚胎进行处理"},"answer":"C"},{"id":29,"question":"29、在医学上能够做到的","options":{"A":"就是伦理学上应该做的","B":"在伦理学上不一定是应该做的","C":"在伦理学上是不应该做的","D":"在伦理学上是缺乏根据的","E":"都是经过伦理学检验的"},"answer":"B"},{"id":30,"question":"30、关于人类胚胎干细胞研究和应用的伦理原则，以下错误的是","options":{"A":"无论胚胎是不是人，都应该得到尊重","B":"需先经动物实验等措施，以符合安全和有效的原则","C":"禁止故意生产、销售、买卖配子和胚胎等，以防止商品化","D":"配子和胚胎等属于个人财产，允许买卖，符合公平的原则","E":"与病人或受试者有关的信息应充分告知"},"answer":"D"},{"id":31,"question":"31、在医患沟通过程中如果要用医学术语，尽量避免采用哪种方法","options":{"A":"用图片解释说明","B":"用模型解释说明","C":"口头解释说明","D":"用录像形象化解释说明","E":"仍用专业术语解释，以显示自己的权威"},"answer":"E"},{"id":32,"question":"32、以下哪项是医生对于医患沟通的正确理解","options":{"A":"医生与患者沟通不良主要是医生缺乏足够的时间","B":"沟通能力是先天的，靠后天学习不易改变","C":"医患沟通是一门艺术，需要提高个人综合素质与能力","D":"个人的沟通能力会随着临床经验的积累自然提高","E":"医患沟通是由医生单向性主导的"},"answer":"C"},{"id":33,"question":"33、解释病情时，对于较多的信息可以采用的方法是C","options":{"A":"分成几条分别解释","B":"尽量多的使用专业术语","C":"语速快一些，节省时间","D":"要求患者回家自己查找","E":"不解释，要求患者依从"},"answer":"A"},{"id":34,"question":"34、以下哪种能力不属于医患沟通能力模型","options":{"A":"谈判与化解冲突的能力","B":"主动倾听能力","C":"口头表达能力","D":"组织管理能力","E":"职业化态度与服务能力"},"answer":"D"},{"id":35,"question":"35、在解释病情后，哪一种询问可以最有效地核实患者的理解","options":{"A":"“您能复述一遍刚才听到的信息吗？”","B":"“我刚才讲的您听懂了吗？”","C":"“我讲得挺详细的，您听明白了吧？","D":"“除了我刚才讲的，您还有什么问题？”","E":"“我解释了得病原因，您理解吗？”"},"answer":"A"},{"id":36,"question":"36、向患者解释医学问题，首先应该做的是","options":{"A":"直接告诉患者疾病的预后","B":"介绍疾病诊断的程序","C":"了解患者对疾病知道多少","D":"交代诊断、病因和治疗","E":"请患者和家属选择治疗方法"},"answer":"C"},{"id":37,"question":"37、以下哪一个医嘱更容易被记住和执行","options":{"A":"“每天跑步20分钟。”","B":"“保持足够的运动量。","C":"“加强有氧运动。”","D":"“生命在于运动。","E":"“避免一直呆在家里。”"},"answer":"A"},{"id":38,"question":"38、医院病人太多，可又要做好医患沟通，这之间的关系应该怎样处理","options":{"A":"顾不了那么多","B":"沟通太费时间","C":"先看病要紧","D":"掌握良好沟通技能才能节省时间，提高疗效","E":"简化沟通，重点看病"},"answer":"D"},{"id":39,"question":"39、医生将一个坏消息告知患者并达成治疗共识后，一般在结束此次谈话前留联系方式给患者，表明医生","options":{"A":"态度好","B":"希望与患者建立治疗同盟","C":"不怕患者的麻烦","D":"医疗技术很高","E":"担心患者想找自己时找不到"},"answer":"B"},{"id":40,"question":"40、当对病情的解释已经说完，为了确保患者理解了医生的解释，需要做的是","options":{"A":"对于病情再多解释几句","B":"医生自己回忆一下解释过程","C":"请患者复述已经了解到的信息","D":"停顿一段时间，稍事休息","E":"请患者继续他想说的话题"},"answer":"C"},{"id":41,"question":"41、关于医德良心的作用，下列正确的是","options":{"A":"行为中的评价","B":"行为后的评价","C":"行为前的监督","D":"行为后的监督","E":"行为中的选择"},"answer":"B"},{"id":42,"question":"42、动机产生的两个条件为","options":{"A":"需要和意志","B":"需要和目的","C":"诱因和目的","D":"意志和目的","E":"需要和诱因"},"answer":"E"},{"id":43,"question":"43、关于审慎，下述说法中错误的是","options":{"A":"审慎是一种道德品质","B":"审慎是一种处世态度","C":"审慎是一种智慧表现","D":"审慎与个人性格有关，是与生俱来的","E":"审慎是以知识技能和冷静客观分析甚至丰富的经验为基础的"},"answer":"D"},{"id":44,"question":"44、按照国家有关规定给予医师表彰或者奖励的情形不包括人民生命健康的紧急情况时，救死扶伤、抢救诊疗表现突出的作的","options":{"A":"在执业活动中，医德高尚，事迹突出的","B":"对医学专业技术有重大突破，做出显著贡献的","C":"遇有自然灾害、传染病流行、突发重大伤亡事故及其他严重威胁","D":"长期在边远贫困地区、少数民族地区条件艰苦的基层单位努力工","E":"对所在医院经济收入贡献较大的"},"answer":"E"},{"id":45,"question":"45、下列医患关系中，属于技术关系的是","options":{"A":"医务人员对患者良好的服务态度","B":"医务人员对患者高度的责任心","C":"医务人员对患者的同情和尊重","D":"医务人员以精湛医术为患者服务","E":"医务人员对患者良好的服务态度和高度的责任心"},"answer":"D"},{"id":46,"question":"46、药品采购过程中错误的做法是","options":{"A":"不收受药商钱物","B":"不私自销售非正常途径采购的药品","C":"为商业目的“统方”","D":"采购质量合格的药品","E":"不使用非正常途径采购的药品"},"answer":"C"},{"id":47,"question":"47、医生诊断治疗越来越依赖于检查、化验所得的指标和数据，医生和病人的直接交流也因此减少。反映出医患关系出现","options":{"A":"民主化趋势","B":"物化趋势","C":"法制化趋势","D":"分化趋势","E":"商品化趋势"},"answer":"B"},{"id":48,"question":"48、医疗机构在行风建设中应以正面教育为主，理论联系实际，注重实效，长期坚持不懈的是","options":{"A":"医德教育","B":"继续教育","C":"培训教育","D":"学历教育","E":"业务上岗培训"},"answer":"A"},{"id":49,"question":"49、在问诊过程中，以下哪项做法是错误的","options":{"A":"使病人理解无误","B":"对病人的不良情绪立即批评","C":"不打断病人的思路","D":"不强迫病人回答有关隐私问题","E":"必须防止暗示性套问"},"answer":"B"},{"id":50,"question":"50、关于尊重病人的自主权，下述错误的是者的义务","options":{"A":"当患者的自主选择与他人、社会利益发生冲突时，主要履行对患","B":"尊重病人的理性决定","C":"提供正确、易于理解、适量、有利于增强病人信心的信息","D":"当患者的自主选择有可能危及生命时劝导病人做出最佳选择","E":"履行帮助、劝导，甚至限制患者的选择"},"answer":"A"},{"id":1,"question":"1、医疗纠纷人民调解委员会及其人民调解员、卫生主管部门及其工作人员对医患双方的个人隐私等事项应当4品答题卡","options":{"A":"对医方保密","B":"对患者保密","C":"均予以保密","D":"对医方不保密","E":"对患方不保密"},"answer":"C"},{"id":2,"question":"2、县级以上人民政府卫生行政部门，具体负责组织突发公共卫生事件的4品答题卡","options":{"A":"社会治安维护工作","B":"正常的社会经济运行","C":"调查、控制和医疗救治工作","D":"应急处理指挥部","E":"统一领导工作"},"answer":"C"},{"id":3,"question":"3、依法取得医师资格的人员可以向所在地县级以上人民政府卫生健康主管部门4品答题卡","options":{"A":"登记备案","B":"申请登记","C":"申请行医","D":"申请注册","E":"申请备案"},"answer":"D"},{"id":4,"question":"4、在传染病的预防工作中，国家实行的制度是4品答题卡","options":{"A":"有计划的卫生防疫","B":"爱国卫生运动","C":"预防保健","D":"有计划的预防接种","E":"以上都不是"},"answer":"D"},{"id":5,"question":"5、在村医疗卫生机构中执业的执业医师或者执业助理医师，适用以下哪项管理C、《医疗机构管理条例》4品答题卡","options":{"A":"《乡村医生从业管理条例》","B":"《中华人民共和国医师法》","D":"都适用","E":"都不适用"},"answer":"B"},{"id":6,"question":"6、医疗卫生机构发现不明原因的群体性疾病，应当在2小时内向哪个机构报告4品答题卡","options":{"A":"所在地县级人民政府","B":"所在地县级人民政府卫生行政主管部门","C":"所在地县级以上人民政府卫生行政部门","D":"设区的市级人民政府","E":"所在地省级卫生行政主管部门"},"answer":"B"},{"id":7,"question":"7、医疗卫生机构违反《医疗废物管理条例》规定，导致传染病传播，给他人造成损害的，应当依法承担4品答题卡","options":{"A":"行政责任","B":"行政赔偿责任","C":"刑事责任","D":"刑事赔偿责任","E":"民事赔偿责任"},"answer":"E"},{"id":8,"question":"8、医疗机构对患者就诊疗行为提出的疑问，应当及时予以核实、自查，并指定有关人员与以下哪项沟通，如实说明情况4品答题卡","options":{"A":"患者的主治医师","B":"患者本人","C":"患者家属","D":"患者与主治医师","E":"患者或者其近亲属"},"answer":"E"},{"id":9,"question":"9、卫生健康主管部门应当注销注册，收回医师执业证书的情形包括4品答题卡","options":{"A":"死亡的","B":"中止医师执业满一年的","C":"外出学习进修一年的","D":"受到医院行政处分的","E":"医院年度考核不合格的"},"answer":"A"},{"id":10,"question":"10、《中华人民共和国药品管理法》中明确禁止医师等人员以任何名义收受药品生产企业、经营企业或者代理人给予的4品答题卡","options":{"A":"药物研究试验内容","B":"药品临床试验申请","C":"委托研发项目","D":"合作开发课题","E":"财物或者其他利益"},"answer":"E"},{"id":11,"question":"11、一位来访者单位的同事，要求了解当事人心理治疗的情况。心理治疗师婉言谢绝，这是因为4品答题卡","options":{"A":"出于对来访者的尊重","B":"保持客观中立的立场","C":"不认识来访者的同事","D":"心理治疗的关系限定原则","E":"心理治疗的保密原则"},"answer":"E"},{"id":12,"question":"12、人既有情绪又有情感，是因为4品答题卡","options":{"A":"人既有生理需要又有社会需要","B":"情绪是情感的外在表现","C":"情绪冲动性大，情感冲动性小","D":"情感受到情绪的制约","E":"情绪与情感互不影响"},"answer":"A"},{"id":13,"question":"13、某病人易焦虑抑郁，过分敏感，遇挫折有较强烈的情绪反应。如要求填写艾森克人格问卷，其结果可能性最大的是4品答题卡","options":{"A":"E分低","B":"L分低","C":"N分高","D":"P分高","E":"E分低和L分低"},"answer":"C"},{"id":14,"question":"14、人的行为是由奖励或强化控制的，这一主张来自哪种心理学理论4品答题卡","options":{"A":"经典条件反射理论","B":"操作性条件反射理论","C":"社会学习理论","D":"精神分析理论","E":"人本主义理论"},"answer":"B"},{"id":15,"question":"15、满灌疗法又称4品答题卡","options":{"A":"冲击疗法","B":"脱敏疗法","C":"厌恶疗法","D":"家庭疗法","E":"厌恶疗法和家庭疗法"},"answer":"A"},{"id":16,"question":"16、关于人格测验的应用，下列叙述错误的是4品答题卡","options":{"A":"用于评估人格特质","B":"心理治疗可以参考测验结果","C":"用于塑造完美的人格","D":"用于某些特殊行业的人才选拔","E":"用于心身疾病的相关因素研究"},"answer":"C"},{"id":17,"question":"17、精神分析基本理论的特点是4品答题卡","options":{"A":"基本课题是心身问题","B":"研究对人类进步富有意义的问题，关心人的价值和尊严","C":"源于治疗精神病的临床经验，强调潜（无）意识的研究","D":"研究刺激和反应","E":"研究影响健康和疾病的心理与生理中介机制"},"answer":"C"},{"id":18,"question":"18、希望职业稳定，财物有积蓄，社会稳定、公平，生活规律。属于4品答题卡","options":{"A":"生理需要","B":"安全需要","C":"自尊需要","D":"自我实现需要","E":"生理需要和自我实现需要"},"answer":"B"},{"id":19,"question":"19、下列哪项不为心理评估所常用4品答题卡","options":{"A":"调查法","B":"会谈法","C":"作品分析法","D":"催眠放松法","E":"心理测验法"},"answer":"D"},{"id":20,"question":"20、把自己的愿望与动机归于他人，断言他人有此动机或愿望。这是心理防御机制中的4品答题卡","options":{"A":"压抑","B":"投射","C":"否认","D":"固着","E":"焦虑"},"answer":"B"},{"id":21,"question":"21、避免高科技在医学中应用出现负效应的主要办法是4品答题卡","options":{"A":"结合患者的经济条件","B":"掌握高科技使用的范围","C":"加强高科技在医学中使用的伦理学教育","D":"关心病人，减少不必要检查","E":"注意生态环境的保护"},"answer":"C"},{"id":22,"question":"22、人类辅助生殖技术的目的是4品答题卡","options":{"A":"商业化","B":"演进性优生","C":"有利于未婚男女生儿育女","D":"使不育夫妇妊娠","E":"控制人口数量"},"answer":"D"},{"id":23,"question":"23、目前我国医学伦理学主要的研究方向是4品答题卡","options":{"A":"公民道德问题","B":"临床医学问题","C":"公共道德的学说和体系","D":"生命科学的发展","E":"医学实践中的道德问题"},"answer":"E"},{"id":24,"question":"24、下列哪一项说法是错误的福4品答题卡","options":{"A":"行善原则与人体试验是相矛盾的","B":"行善原则是指为了病人的利益应施加的好处","C":"行善原则要求医务人员不伤害病人，而且要促进他们的健康和幸","D":"行善原则比不伤害原则更加广泛","E":"行善原则与人体试验是不矛盾的"},"answer":"A"},{"id":25,"question":"25、关于实施人类辅助生殖技术的伦理原则，以下不恰当的是4品答题卡","options":{"A":"知情同意的原则","B":"控制商品化的原则","C":"互盲和保密的原则","D":"维护社会公益的原则","E":"自愿的原则"},"answer":"B"},{"id":26,"question":"26、目前，我国禁止的生殖技术是4品答题卡","options":{"A":"人工授精","B":"同源人工授精","C":"异源人工授精","D":"无性生殖","E":"体外受精"},"answer":"D"},{"id":27,"question":"27、在公正的内容原则中，进行公正分配的根据不包括4品答题卡","options":{"A":"根据个人能力","B":"根据对社会的贡献","C":"根据个人的地位","D":"根据科研价值","E":"根据个人需要"},"answer":"C"},{"id":28,"question":"28、关于人类胚胎干细胞研究和应用的伦理原则，以下错误的是4品答题卡","options":{"A":"无论胚胎是不是人，都应该得到尊重","B":"需先经动物实验等措施，以符合安全和有效的原则","C":"禁止故意生产、销售、买卖配子和胚胎等，以防止商品化","D":"配子和胚胎等属于个人财产，允许买卖，符合公平的原则","E":"与病人或受试者有关的信息应充分告知"},"answer":"D"},{"id":29,"question":"29、当医师进行试验性临床医疗时，应当4品答题卡","options":{"A":"经医院批准","B":"征得本人同意","C":"征得患者本人或者其家属同意","D":"经医院批准并征得患者本人或者其家属同意","E":"经科室批准"},"answer":"D"},{"id":30,"question":"30、医学伦理原则不含4品答题卡","options":{"A":"不伤害","B":"公正","C":"尊重","D":"胆识","E":"有利"},"answer":"D"},{"id":31,"question":"31、人际交流的全方位信息，通常不包括以下哪种语言信息4品答题卡","options":{"A":"口头语言","B":"书面语言","C":"舞蹈语言","D":"肢体语言","E":"环境语言"},"answer":"C"},{"id":32,"question":"32、在同病人交谈时，你应当选择哪一种方式4品答题卡","options":{"A":"始终看着病人","B":"适时与病人目光接触","C":"低着头记录","D":"看着窗外","E":"边查资料边与病人交谈"},"answer":"B"},{"id":33,"question":"33、患者不依从的原因可能是4品答题卡100%么","options":{"A":"医患关系和谐","B":"患者认识到疾病的严重性","C":"患者对于疗效有信心","D":"治疗方法很方便","E":"患者认为治疗是有害的"},"answer":"E"},{"id":34,"question":"34、询问胃溃疡患者对疾病的认识，下列问句中比较有效的是4品答题卡","options":{"A":"“您得了胃溃疡，您已经清楚了吧？”","B":"“您能说说对胃溃疡的了解吗？”","C":"“胃溃疡是一种常见病，您不陌生吧？，","D":"“您身边有人得胃溃疡吗？’","E":"“您是否能接受服用胃溃疡的药物？"},"answer":"B"},{"id":35,"question":"35、肢体语言不包括以下哪一项4品答题卡","options":{"A":"面部表情与目光接触","B":"音调音色","C":"身体的直接接触","D":"肢体动作与姿势","E":"手势指令"},"answer":"B"},{"id":36,"question":"36、面对一个愤怒的患者，医生得让这个生气的人知道，你听到、看到并理解他的感受。这样做的目的是什么4品答题卡","options":{"A":"表达同情心","B":"表达责任心","C":"表达同理心","D":"表达怜悯之心","E":"表达爱心"},"answer":"C"},{"id":37,"question":"37、医患关系中的“患”是指4品答题卡","options":{"A":"就诊病人","B":"病人亲属","C":"做体检的健康人","D":"到医院进行咨询的人","E":"以上都是"},"answer":"E"},{"id":38,"question":"38、了解患者对疾病的理解，有助于4品答题卡","options":{"A":"显示医生的权威","B":"知道患者有多无知","C":"让患者进行自我疾病教育","D":"对患者的思想进行研究","E":"解释病情更有针对性"},"answer":"E"},{"id":39,"question":"39、关于协商治疗方案的步骤，以下不恰当的是4品答题卡","options":{"A":"提供备选治疗方案","B":"提出医生推荐的方案","C":"了解患者倾向的治疗方案","D":"替代患者做出治疗决策","E":"协商双方都认可的治疗方案"},"answer":"D"},{"id":40,"question":"40、解释病情过程中，患者的哪种肢体语言提示我们继续讲述4品答题卡100%么","options":{"A":"频频看表","B":"前倾注视","C":"皱眉叹气","D":"低头玩手机","E":"注视无关的人"},"answer":"B"},{"id":41,"question":"41、市场经济条件下的医德建设，重点是纠正和防止4品答题卡","options":{"A":"稀有卫生资源分配不公的现象","B":"追求个人正当利益的现象","C":"忽视卫生事业的福利性","D":"强调医务人员的社会价值","E":"片面追求经济效益的行为"},"answer":"E"},{"id":42,"question":"42、医师在执业活动中必须履行下列义务，但不包括4品答题卡","options":{"A":"尊重患者，保护患者的隐私","B":"遵守技术操作规范","C":"宣传推广与岗位相适应的健康科普知识，对患者进行健康教育","D":"努力钻研业务，更新知识，提高专业技术水平","E":"参加所在单位的民主管理"},"answer":"E"},{"id":43,"question":"43、患者多而医生繁忙，此时的医患沟通该怎样处理4品答题卡","options":{"A":"先看病要紧","B":"简单说两句","C":"掌握良好沟通技能才能节省时间，提高疗效","D":"沟通太费时间","E":"顾不了那么多"},"answer":"C"},{"id":44,"question":"44、关于保密的说法，下列错误的是4品答题卡","options":{"A":"对他人和社会有害的医疗秘密不属于保密的范围","B":"要求医务人员不有意探听病人的隐私","C":"只有在病人提出保密要求的情况下，医师应为患者的病史等保密","D":"它是医学伦理学中最有生命力的医德范畴","E":"它是医学伦理学中最古老的医德范畴"},"answer":"C"},{"id":45,"question":"45、治疗需要获得病人的知情同意，其实质体现的是C4品答题卡","options":{"A":"尊重病人的自主性","B":"尊重病人的所有决定","C":"不伤害病人的基本原则","D":"有利于病人的基本原则","E":"维护良好的医患关系"},"answer":"A"},{"id":46,"question":"46、对医务人员进行道德评价的依据是4品答题卡","options":{"A":"动机与手段的统一","B":"动机与效果的统一","C":"手段与效果的统一","D":"目的与效果的统","E":"动机与目的的统一"},"answer":"B"},{"id":47,"question":"47、关于来访者中心疗法，下列错误的是4品答题卡","options":{"A":"医生在治疗中具有权威性作用","B":"注意调动患者心理上的积极因素","C":"适用于感受到有压力的患者","D":"医生是患者的朋友，必要时加以引导","E":"患者要受到充分理解"},"answer":"A"},{"id":48,"question":"48、关于提高遵医率的方法，下列哪项不合理4品答题卡","options":{"A":"建立融洽、合作的医患关系","B":"强制患者执行","C":"纠正患者不合理或错误的观念和认识","D":"医护人员对患者耐心的解释和说明","E":"采用必要的心理行为干预措施"},"answer":"B"},{"id":49,"question":"49、关于保密内容的表述，下列错误的是4品答题卡","options":{"A":"对可能给患者带来沉重精神打击的不良预后保密","B":"无论在何种情况下，为患者保守一切秘密","C":"对可能给患者带来沉重精神打击的诊断保密","D":"为涉及党和国家安全利益的医疗秘密保密","E":"为属于患者隐私权范围的个人隐私保密"},"answer":"B"},{"id":50,"question":"50、医务人员称呼病人的姓名，而避免叫床号，这是为了满足病人的4品答题卡","options":{"A":"被认识接纳的需要","B":"被关心尊重的需要","C":"获取信息的需要","D":"安全的需要","E":"疗效需要"},"answer":"B"},{"id":1,"question":"1、医师执业发生变更时应当到准予注册的卫生健康主管部门依法办理变更注册手续的事项包括执业地点，执业类别，执业范围，医C疗机构D执业地点，执业类别，执业范围，服务单位4品答题卡","options":{"A":"执业地点，执业类别，执业范围等","B":"执业地点，执业类别"},"answer":"A"},{"id":2,"question":"2、在突发性公共卫生事件应急处理工作中，有关单位和个人不配合有关专业技术人员调查、采样、技术分析和检验的，对有关责任人给予4品答题卡","options":{"A":"警告","B":"吊销执照","C":"降级或者撤职的纪律处分","D":"行政处分或纪律处分","E":"追究刑事责任"},"answer":"D"},{"id":3,"question":"3、医师未取得处方权开具药品处方的，由县级以上卫生行政部门责令暂停执业活动的时间为4品答题卡","options":{"A":"六个月","B":"六个月以上一年以下","C":"一年","D":"三个月以上六个月以下","E":"三个月"},"answer":"B"},{"id":4,"question":"4、国家建立以下哪项，深化医药卫生体制改革，规范诊疗活动，改善医疗服务，提高医疗质量，预防、减少医疗纠纷4品答题卡","options":{"A":"手术安全核查制度","B":"新技术和新项目准入制度","C":"医疗质量安全管理体系","D":"信息安全管理制度","E":"首诊负责制"},"answer":"C"},{"id":5,"question":"5、甲类、乙类传染病暴发、流行时，下列哪项可决定并宣布跨省、自治区、直辖市的疫区4品答题卡","options":{"A":"省级政府","B":"国务院","C":"国家主席","D":"全国人大","E":"市级政府"},"answer":"B"},{"id":6,"question":"6、根据《麻醉药品和精神药品管理条例》规定，不属于麻醉药品和第一类精神药品的使用单位在储存该类药品时必须做到的是4品答题卡100%么","options":{"A":"应当设立专库或者专柜储存","B":"设有防盗设施并安装报警装置","C":"专柜应当使用保险柜","D":"专库和专柜应当实行单人单锁管理","E":"专库和专柜应当实行双人双锁管理"},"answer":"D"},{"id":7,"question":"7、医疗事故构成要件的主观方面是4品答题卡","options":{"A":"直接故意","B":"间接故意","C":"过失","D":"意外事件","E":"正当防卫"},"answer":"C"},{"id":8,"question":"8、可以导致吊销执业医师证书的情形是4品答题卡","options":{"A":"伪造医学文书，情节严重的","B":"违反技术操作规程","C":"泄露患者隐私者","D":"延误危急患者的抢救和诊治","E":"和患者争吵"},"answer":"A"},{"id":9,"question":"9、职业病诊断鉴定书应当由成员通过中分别签署不同意见4品答题卡","options":{"A":"两名以上取得职业病诊断资格的执业医师集体诊断","B":"鉴定委员会根据专业知识独立进行鉴定，经鉴定委员会半数以上","C":"所有参加职业病诊断的医师应当共同签署","D":"参加职业病诊断的医师可以在诊断证明书中分别签署不同意见","E":"参加职业病诊断的医师有权保留不同意见，但不能在诊断证明书"},"answer":"B"},{"id":10,"question":"10、注销注册、收回医师执业证书的情形不包括4品答题卡","options":{"A":"死亡","B":"受刑事处罚","C":"初次参加医师考核不合格","D":"中止医师执业活动满2年","E":"受吊销医师执业证书行政处罚"},"answer":"C"},{"id":11,"question":"11、被称为心理学第三种势力的是4品答题卡","options":{"A":"行为主义理论","B":"精神分析理论","C":"认知理论","D":"人本主义理论","E":"环境决定论"},"answer":"D"},{"id":12,"question":"12、人格形成的标志是4品答题卡","options":{"A":"自我意识的确立","B":"社会化程度","C":"社会角色认同","D":"自我意识的确立和社会化","E":"自我意识确立和社会角色认同"},"answer":"D"},{"id":13,"question":"13、只打铃而不给狗食物，一段时间后狗不再流口水，这种现象叫做4品答题卡","options":{"A":"强化","B":"负强化","C":"消化","D":"消退","E":"泛化"},"answer":"D"},{"id":14,"question":"14、马斯洛提出的是4品答题卡","options":{"A":"自我实现心理学","B":"自我心理学","C":"人格自我心理学","D":"自我个体心理学","E":"人格自我心理学和自我个体心理学"},"answer":"A"},{"id":15,"question":"15、A型行为的特点有4品答题卡100%么","options":{"A":"性格内向","B":"行为习惯化","C":"怕伤害别人","D":"高成就欲望","E":"善于回避矛盾"},"answer":"D"},{"id":16,"question":"16、下面哪一项不属于心理活动4品答题卡","options":{"A":"意志过程","B":"人格倾向","C":"人格特质","D":"情绪过程","E":"条件反射"},"answer":"E"},{"id":17,"question":"17、当病后患者产生愤怒时，通常伴随的疾病归因方式为4品答题卡","options":{"A":"自己犯了错误","B":"命运安排的","C":"与生活习惯有关","D":"别人的错误","E":"自然灾难所致"},"answer":"D"},{"id":18,"question":"18、渴望得到某个团体成员的认可，与他人建立和谐的人际关系，拥有爱情和家庭，属于下列哪种需要4品答题卡","options":{"A":"安全","B":"自尊","C":"归属与爱","D":"自我实现","E":"自信"},"answer":"C"},{"id":19,"question":"19、C型行为不包括的特征是4品答题卡","options":{"A":"时间紧张感","B":"习惯压抑愤怒","C":"长期焦虑抑郁","D":"过分小心谨慎","E":"精神萎靡"},"answer":"A"},{"id":20,"question":"20、关于同理心，下列表述不正确的是4品答题卡","options":{"A":"同理心是一种人格特质","B":"同理心代表一种人际交往能力","C":"同理心的基本动机是利他","D":"同理心比同情心含有更多的情感成分","E":"同理心比同情心含有更多的认知成分"},"answer":"D"},{"id":21,"question":"21、关于对受试者产生意外损伤的公平赔偿应遵循的原则，下列哪项除外4品答题卡","options":{"A":"事实清楚","B":"责任分明","C":"结论准确","D":"照顾弱者","E":"赔偿有章"},"answer":"D"},{"id":22,"question":"22、在下列各项中，违背卫生部颁布的人类辅助生殖技术伦理原则的是使用4品答题卡","options":{"A":"捐赠的精子","B":"亲属代孕","C":"卵胞浆内单精子注射","D":"捐赠的卵子","E":"植入前胚胎遗传学诊断"},"answer":"B"},{"id":23,"question":"23、下述哪类患者对治疗措施有自主选择权4品答题卡","options":{"A":"年龄在10周岁以下的患者","B":"意识清醒的成年人","C":"处于昏迷状态的患者","D":"发作期的精神病患者","E":"老年性痴呆患者"},"answer":"B"},{"id":24,"question":"24、在通常情况下，手术治疗前最重要的伦理原则是4品答题卡","options":{"A":"安慰家属","B":"检查周全","C":"减轻病人的疑虑","D":"知情同意","E":"确定手术方式"},"answer":"D"},{"id":25,"question":"25、关于临床决策的认识，下列正确的是4品答题卡","options":{"A":"医学伦理学是正确决策的保证","B":"临床决策是单纯的技术决策","C":"临床决策是单纯的伦理决策","D":"临床决策有时是技术的，有时是伦理的","E":"技术决策和伦理决策在临床决策中很难达到统一"},"answer":"A"},{"id":26,"question":"26、知情同意伦理原则的含义是4品答题卡","options":{"A":"让病人了解有关医疗信息","B":"让病人自主选择医疗方案","C":"病人无条件服从医务人员提出的医疗方案","D":"病人在知情基础上对医疗方案做出自主选择","E":"让病人了解疾病转归"},"answer":"D"},{"id":27,"question":"27、医学伦理学尊重原则应除外的内容是4品答题卡","options":{"A":"公平分配卫生资源","B":"尊重病人及家属的自主性或决定","C":"尊重病人的知情同意权","D":"保守病人的秘密","E":"保护病人的隐私"},"answer":"A"},{"id":28,"question":"28、能全面反映伦理学概念的是4品答题卡","options":{"A":"研究职业道德现象的科学","B":"研究社会现象和理论的科学","C":"研究社会公共道德的科学","D":"研究道德现象的科学","E":"研究家庭道德的科学"},"answer":"D"},{"id":29,"question":"29、有严重缺陷的新生儿，其生死决定由谁作出最合适4品答题卡","options":{"A":"医生","B":"父母与医生共同商量决定","C":"有严重缺陷新生儿的父母","D":"法官","E":"以上都不对"},"answer":"B"},{"id":30,"question":"30、安乐死的分类中，医务人员采取某种措施加速病人死亡称为4品答题卡","options":{"A":"自愿安乐死","B":"非自愿安乐死","C":"消极安乐死","D":"主动安乐死","E":"被动安乐死"},"answer":"D"},{"id":31,"question":"31、对于随访的安排，最明确的是4品答题卡","options":{"A":"“记得来复诊。”","B":"“有时间的时候来复诊。’","C":"“药吃完了再来看看。，","D":"“下个月再看一次门诊。","E":"“4周以后的周五上午来复诊。，"},"answer":"E"},{"id":32,"question":"32、对于疾病患者常常有自身的解释，以下哪种提问适合了解患者的疾病归因4品答题卡","options":{"A":"“您对这个病想了解什么？”","B":"“您对医生有什么要问的？”","C":"“您知道应该怎么治疗吗？","D":"“您对这个病了解多少？”","E":"“您对治疗有什么顾虑？”"},"answer":"D"},{"id":33,"question":"33、关于医患沟通的说法，下列哪项是正确的4品答题卡100%么","options":{"A":"沟通能力由性格决定","B":"随着工作经验的积累，沟通能力也会不断提高","C":"医生很忙，没有时间进行沟通","D":"沟通能力是可以通过学习获得的","E":"医患沟通是单向性的"},"answer":"D"},{"id":34,"question":"34、医患交流时下面哪项是不正确的84品答题卡","options":{"A":"医生要主动使用肢体语言，使患者感到医生对他们的关心与重视","B":"看病人时，完全可以不用注意病人的身体姿势","C":"通过观察患者的表情了解患者的心理感觉","D":"医务人员应读懂患者身体姿势的含义","E":"医务人员应表示谦恭有礼"},"answer":"B"},{"id":35,"question":"35、沟通的过程包括以下几个方面，除了4品答题卡","options":{"A":"控制对方","B":"全方位信息交流","C":"建立共识","D":"分享利益","E":"发展关系"},"answer":"A"},{"id":36,"question":"36、讨论治疗方案后，为确保患者知道自己应该做些什么，可以使用的方法是4品答题卡","options":{"A":"请患者小结一下自己需要做的事","B":"请患者小结一下医生需要做的事","C":"结束谈话，双方道别","D":"再聊一些无关的事情","E":"再次向患者表示理解和同情"},"answer":"A"},{"id":37,"question":"37、如果患者对你的医疗行为某一方面表示不满，抱怨不已，你首先应解释4品答题卡","options":{"A":"沉默不声，任患者抱怨，不发表观点不表示看法","B":"立即解释这是科主任决定的，你只是执行，不是你的过错","C":"主动倾听，对他的感受表示理解同情，然后一起分析原因，试图","D":"反问患者：“不是事先已征得你的同意了吗？","E":"据理力争，解释自己的做法"},"answer":"C"},{"id":38,"question":"38、就康复训练问题与术后的患者进行沟通，以下哪种做法可以调动患者的参与4品答题卡","options":{"A":"安慰患者什么都不用去想","B":"请护士把患者的生活照顾好","C":"确保患者理解康复训练对他的帮助","D":"护士记录并向医生报告患者的康复训练情况","E":"告诉患者康复训练是一项艰难的任务"},"answer":"C"},{"id":40,"question":"40、医院病人太多，可又要做好医患沟通，这之间的关系应该怎样处理4品答题卡","options":{"A":"顾不了那么多","B":"沟通太费时间","C":"先看病要紧","D":"掌握良好沟通技能才能节省时间，提高疗效","E":"简化沟通，重点看病"},"answer":"D"},{"id":41,"question":"41、对医师的业务水平、工作成绩和职业道德状况，依法享有定期考核权的是哪个主体构、行业组织4品答题卡","options":{"A":"县级以上人民政府卫生健康主管部门","B":"受县级以上人民政府卫生健康主管部门或其委托的医疗卫生机","C":"医师所在地的医学会或者医师协会","D":"医师所工作的医疗、预防、保健机构","E":"市级以上人民政府卫生健康主管部门"},"answer":"B"},{"id":42,"question":"42、当医生发现患者住院后被焦躁不安的情绪笼罩时去找患者谈话。在谈话开始时，以下哪项表达是恰当的4品答题卡","options":{"A":"“我看你有些紧张，不要这样。”","B":"“你怎么回事，怎么这么紧张？”","C":"“我看你挺紧张，可不能自己吓唬自己呀！”","D":"“你有什么担心的，跟我说说。，","E":"“别瞎想，有什么事告诉我。”"},"answer":"D"},{"id":43,"question":"43、医务人员追求职业发展，希望最大限度地发挥自己的潜能，不断完善自己，实现自己的理想。符合马洛斯需求层次理论中的4品答题卡","options":{"A":"生理上的需要","B":"自我实现的需要","C":"尊重的需要","D":"安全的需要","E":"爱和归属的需要"},"answer":"B"},{"id":44,"question":"44、所谓医学模式是指4品答题卡","options":{"A":"临床医学、预防医学和康复医学","B":"内科、外科、妇产科和儿科学等","C":"人们对疾病和健康的基本观念与对策","D":"西方医学和中医学","E":"以预防和康复为主的医学"},"answer":"C"},{"id":45,"question":"45、尊重病人自主权或决定，在病人坚持己见时，可能要求医生K印4品答题卡","options":{"A":"放弃自己的责任","B":"听命于病人","C":"无须具体分析","D":"必要时限制病人自主性","E":"放弃自己的责任和听命于病人"},"answer":"D"},{"id":46,"question":"46、我国广大卫生医务人员在工作岗位上应坚持放在第一位的是4品答题卡","options":{"A":"医疗服务的经济效益","B":"经济效益与社会效益","C":"人民群众健康和生命安全","D":"社区卫生预防","E":"社区卫生服务"},"answer":"C"},{"id":47,"question":"47、对人体试验中受试者必须知情同意的理解，以下正确的是程者的责任可以退出试验验，中途不能退出4品答题卡","options":{"A":"受试者只要签订了知情同意书，就意味着对他完成了知情同意过","B":"试验中一旦发生对受试者的伤害，知情同意书可以免除试验主持","C":"知情同意是一个过程，受试者随时有权利了解试验的进程，随时","D":"受试者一旦签订知情同意书，就有义务配合试验主持者完成试","E":"可由受试者家属、监护人或代理人代替行使知情同意权"},"answer":"C"},{"id":48,"question":"48、若你所在科室首次开展某种手术，作为负责医生在告知方面应当4品答题卡","options":{"A":"可以不经患者，告知近亲属就行","B":"告之其配偶即可","C":"必须主动告知患者本人","D":"如果患者不主动问，医生是可以不告知的","E":"在收费方面与其他手术没有区别"},"answer":"C"},{"id":49,"question":"49、按诊疗同意制度，无法取得患者意见又无家属或者关系人在场，或者遇到其他特殊情况时，处理措施是情况下施行4品答题卡","options":{"A":"可以由经治医生决定施行","B":"可以由经治医生与其他医生商量后决定施行","C":"经治医师提出处置方案后，由无利害关系的人二人以上在场见证","D":"经治医师提出处置方案，取得医疗机构负责人批准后实施","E":"经治医师决定，其他医护人员在场见证情况下施行"},"answer":"D"},{"id":50,"question":"50、医师的义务和权利不包括4品答题卡","options":{"A":"履行自己的义务","B":"保证病人平等医疗权","C":"保证病人身心健康","D":"保证治疗效果","E":"保证病人医疗权的实现"},"answer":"D"},{"id":39,"question":"39、医生和患者交谈时，医生的哪种目光是适当的4品答题卡","options":{"A":"目光长久直视患者","B":"不时的注意患者面部和全身","C":"回避患者视线，仅瞬间目光接触","D":"避免目光接触","E":"注视患者脸部以外的地方"},"answer":"B"},{"id":1,"question":"1、在通常情况下，手术治疗前最重要的伦理原则是印4品答题卡","options":{"A":"安慰家属","B":"检查周全","C":"减轻病人的疑虑","D":"知情同意","E":"确定手术方式"},"answer":"D"},{"id":2,"question":"2、医疗机构使用未取得处方权的人员开具处方的，由县级以上卫生行政部门责令限期改正，并可处以以下哪项数额罚款4品答题卡","options":{"A":"1000元以下","B":"2000元以下","C":"5000元以下","D":"1000元以上5000元以下","E":"3000元以上5000元以下"},"answer":"C"},{"id":3,"question":"3、根据《麻醉药品和精神药品管理条例》规定，不属于医疗机构取得印鉴卡应当具备的条件4品答题卡","options":{"A":"有专职的麻醉药品和第一类精神药品管理人员","B":"有获得麻醉药品和第一类精神药品处方资格的执业医师","C":"有保证麻醉药品和第一类精神药品安全储存的设施和管理制度","D":"有设区的市级人民政府药品监督管理部门的批文","E":"有县级人民政府药品监督管理部门的批文"},"answer":"E"},{"id":4,"question":"4、《中华人民共和国传染病防治法》中规定的甲类传染病为4品答题卡","options":{"A":"布氏杆菌与炭疽","B":"霍乱与炭疽","C":"霍乱与鼠疫","D":"艾滋病与鼠疫","E":"麻风与艾滋病"},"answer":"C"},{"id":5,"question":"5、在以下行为中，可以提起行政诉讼的是4品答题卡","options":{"A":"行政机关颁布的决定","B":"行政机关制定的规划","C":"行政机关的调查报告","D":"行政机关的处理决定","E":"行政机关的改进建议"},"answer":"D"},{"id":6,"question":"6、医师不得出具与自己执业范围无关或与执业类别不相符的文件类别是4品答题卡","options":{"A":"医学文书","B":"疫情报告","C":"药品处方","D":"医学证明文件","E":"医疗意见书"},"answer":"D"},{"id":7,"question":"7、卫生行政部门对于医疗事故争议处理申请采取的处理方法，正确的是法院提起诉讼的，卫生行政部门不予受理4品答题卡","options":{"A":"卫生行政部门已经受理的医疗事故争议处理申请，应当继续处理","B":"视医疗事故的影响程度和性质决定是否受理","C":"受理所有收到的医疗事故争议处理申请","D":"能不受理即不受理","E":"当事人既向卫生行政部门提出医疗事故争议处理申请，又向人民"},"answer":"E"},{"id":8,"question":"8、我国医疗机构应当实行的传染病制度是4品答题卡","options":{"A":"预检","B":"预检、分诊","C":"消毒","D":"隔离","E":"观察"},"answer":"B"},{"id":9,"question":"9、对传染病实施医疗救治活动，医疗机构应当实行传染病4品答题卡","options":{"A":"检疫制度","B":"预警制度","C":"监测制度","D":"情况通报制度","E":"预检、分诊制度"},"answer":"E"},{"id":10,"question":"10、医师在执业活动中有权出具的医学证明文件的限制条件是4品答题卡","options":{"A":"在注册的执业范围内","B":"在所在医疗机构的服务范围内","C":"在医疗范围内","D":"患者实事求是地提出要求的范围内","E":"无限制条件"},"answer":"A"},{"id":11,"question":"11、无论对错都盲目地拒绝他人的意见和劝告，坚持自己的决定，其意志活动缺乏4品答题卡100%么","options":{"A":"自觉性","B":"果断性","C":"坚韧性","D":"自制性","E":"整体性"},"answer":"A"},{"id":12,"question":"12、医学心理学的研究对象为4品答题卡","options":{"A":"心理活动的规律的学科","B":"人类行为的科学发展","C":"疾病的发生、发展的规律","D":"影响健康的有关心理问题和行为","E":"疾病的预防和治疗的原则"},"answer":"D"},{"id":13,"question":"13、人们用符号、定理、定律来演算题目，属于4品答题卡","options":{"A":"语词逻辑思维","B":"具体形象思维","C":"聚合思维","D":"发散思维","E":"创造性思维"},"answer":"A"},{"id":14,"question":"14、不属于症状自评量表的是4品答题卡","options":{"A":"90项症状自评量表","B":"抑郁自评量表","C":"焦虑自评量表","D":"生活事件量表","E":"汉密尔顿抑郁量表"},"answer":"E"},{"id":15,"question":"15、对心身疾病的评估，以下哪一项任务是长期的、动态的人卷水印4品答题卡","options":{"A":"确诊某一躯体疾病","B":"心理社会因素对疾病的影响","C":"排除精神病","D":"排除神经症","E":"收集家族史"},"answer":"B"},{"id":16,"question":"16、一种比较持久、微弱、具有渲染性的情绪状态是4品答题卡","options":{"A":"心境","B":"激情","C":"心情","D":"热情","E":"应激"},"answer":"A"},{"id":17,"question":"17、下列哪一种对于肿瘤的看法有利于患者坚持治疗4品答题卡100%么","options":{"A":"肿瘤就是不治之症","B":"肿瘤是对错误的惩罚","C":"肿瘤做了手术就全好了","D":"得了肿瘤就是人财两空","E":"肿瘤是一种慢性病"},"answer":"E"},{"id":18,"question":"18、验证一个症状自评量表的有效性，可靠的方法是4品答题卡","options":{"A":"在同一组人群中再次测量，比较前后两次的结果","B":"查找文献，看该量表的编制是否与心理学原理相符","C":"与公认的金标准共同使用于一组被试，比较两个工具","D":"请有经验的临床医生阅读该量表，做出最终判断","E":"请患者阅读该量表，做出最终判断"},"answer":"C"},{"id":19,"question":"19、听表走动的滴答声，时而有时而无的这种周期性变化现象是4品答题卡","options":{"A":"注意的稳定性","B":"注意的范围","C":"注意的分配","D":"注意的起伏","E":"注意的波动"},"answer":"D"},{"id":20,"question":"20、关于梦的叙述，下列正确的是4品答题卡","options":{"A":"梦是通往意识的捷径","B":"梦境指的就是显梦","C":"当事人所陈述的显梦，实际上是伪装以后的潜意识层面的隐梦","D":"做梦不可以满足人的欲望","E":"以上都不对"},"answer":"C"},{"id":21,"question":"21、以下哪项不属于人体试验4品答题卡100%么","options":{"A":"强迫试验","B":"动物试验","C":"志愿试验","D":"自我试验","E":"天然试验"},"answer":"B"},{"id":22,"question":"22、医学伦理学的核心问题是4品答题卡","options":{"A":"医务人员之间的关系","B":"医务人员与患者的关系","C":"医务人员与社会之间的关系","D":"医务人员与科学发展之间的关系","E":"医务人员与患者家属的关系"},"answer":"B"},{"id":23,"question":"23、关于人体试验的第一个伦理学文献是D、《东京宣言》4品答题卡","options":{"A":"《赫尔辛基宣言》","B":"《纽伦堡法典》","C":"《日内瓦宣言》","E":"《夏威夷宣言》"},"answer":"B"},{"id":24,"question":"24、以下哪项不属于生殖技术的伦理问题4品答题卡","options":{"A":"谁应该是孩子的父母","B":"影响后代的健康成长","C":"导致人类伦理关系的混乱","D":"影响人类基因的纯洁性","E":"商品化问题"},"answer":"D"},{"id":25,"question":"25、患者有意识或无意识地回避某些敏感话题，称为4品答题卡100%么","options":{"A":"移情","B":"压抑","C":"自卫机制","D":"阻抗","E":"回避"},"answer":"D"},{"id":26,"question":"26、以下哪项是医学伦理学的特征之一4品答题卡100%么","options":{"A":"灵活性","B":"集体性","C":"继承性","D":"组织性","E":"非规范性"},"answer":"C"},{"id":27,"question":"27、医学模式转变在医学伦理方面的重要性是4品答题卡100%么","options":{"A":"促进了医学思维方式的变革","B":"提高了社会防治疾病的地位","C":"实现了在更高层次上对人的健康的全面关怀","D":"加速了祖国医学的整理和提高","E":"促进了医师知识结构的现代化"},"answer":"C"},{"id":28,"question":"28、关于医学伦理学基本原则的说法，以下正确的是4品答题卡","options":{"A":"四个基本原则中不伤害原则是最重要的","B":"在实际应用中，这四个原则只有在不冲突的情况下才有效","C":"四个基本原则中有利原则是最重要的","D":"这四个原则中公正原则是最不重要的","E":"这四个原则之间存在冲突的情况，需要具体判断"},"answer":"E"},{"id":29,"question":"29、当妊娠危及胎儿母亲的生命时，可允许行人工流产或引产。这符合4品答题卡","options":{"A":"行善原则","B":"公正原则","C":"不伤害原则","D":"尊重原则","E":"自主原则"},"answer":"C"},{"id":30,"question":"30、社会主义市场经济条件下加强医学伦理教育的必要性主要取决于「1分4品答题卡","options":{"A":"公正分配医药卫生资源的要求","B":"实现医疗活动道德价值的要求","C":"协调医际关系的要求","D":"合理解决卫生劳务分配问题的要求","E":"正确处理市场经济对医学服务正、负双重效应的要求"},"answer":"E"},{"id":31,"question":"31、沟通的过程包括以下几个方面，除了4品答题卡","options":{"A":"控制对方","B":"全方位信息交流","C":"建立共识","D":"分享利益","E":"发展关系"},"answer":"A"},{"id":32,"question":"32、为了让患者更好的记住医嘱，可以采用的方法不包括4品答题卡","options":{"A":"首先给出重要的信息","B":"给出具体的建议","C":"给出宽泛的建议","D":"按次序组织信息","E":"用患者理解的语言"},"answer":"C"},{"id":33,"question":"33、开放式提问可让回答者自由发挥，适用于答案较多、较复杂的问题。以下哪项属于开放式提问4品答题卡","options":{"A":"早晨醒来时会有头痛吗","B":"跟我谈谈你的头痛吧","C":"昨天你头痛了吗","D":"哪些情况会使你的头痛加重或减轻","E":"你的头痛是在左侧还是在右侧"},"answer":"B"},{"id":34,"question":"34、在解释病情后，哪一种询问可以最有效地核实患者的理解4品答题卡","options":{"A":"“您能复述一遍刚才听到的信息吗？”","B":"“我刚才讲的您听懂了吗？”","C":"“我讲得挺详细的，您听明白了吧？","D":"“除了我刚才讲的，您还有什么问题？”","E":"“我解释了得病原因，您理解吗？”"},"answer":"A"},{"id":35,"question":"35、医患关系中的“患”是指4品答题卡","options":{"A":"就诊病人","B":"病人亲属","C":"做体检的健康人","D":"到医院进行咨询的人","E":"以上都是"},"answer":"E"},{"id":36,"question":"36、以下哪种能力不属于医患沟通能力模型4品答题卡","options":{"A":"谈判与化解冲突的能力","B":"主动倾听能力","C":"口头表达能力","D":"组织管理能力","E":"职业化态度与服务能力"},"answer":"D"},{"id":37,"question":"37、向患者解释医学问题，首先应该做的是C4品答题卡","options":{"A":"直接告诉患者疾病的预后","B":"介绍疾病诊断的程序","C":"了解患者对疾病知道多少","D":"交代诊断、病因和治疗","E":"请患者和家属选择治疗方法"},"answer":"C"},{"id":38,"question":"38、属于语言的情感性的是哪项4品答题卡","options":{"A":"言语要清晰、语速适中","B":"语言内容严谨，符合伦理道德原则","C":"语言简洁、通俗、易懂","D":"言语中充满同情心和真诚","E":"言语要清晰、语速适中和语言简洁、通俗、易懂"},"answer":"D"},{"id":39,"question":"39、针对患者治疗期间可能出现的紧急情况，需要进行的沟通是4品答题卡","options":{"A":"无法预测和事先沟通","B":"安排对患者的定期随访","C":"提供紧急情况时获得医疗救助的途径","D":"告诉患者要坚强和乐观面对","E":"交代患者家属细心照料和督促治疗"},"answer":"C"},{"id":40,"question":"40、医生向阑尾炎患者推荐手术治疗，患者要求保守治疗。针对双方对治疗的不同意见，以患者为中心沟通方式为4品答题卡","options":{"A":"使用医生的权威，要求患者必须接受手术治疗","B":"批评患者对自己的健康不负责任","C":"请患者签字，如果出现问题后果自负","D":"拒绝给患者继续治疗，要求其转院","E":"一起分析两种治疗的风险与收益"},"answer":"E"},{"id":41,"question":"41、下列单位违反法律、行政法规的规定，造成他人感染艾滋病病毒的，应当依法承担民事赔偿责任，但不包括4品答题卡","options":{"A":"血站","B":"单采血浆站","C":"医疗卫生机构","D":"血液制品生产单位","E":"卫生行政部门"},"answer":"E"},{"id":42,"question":"42、衡量医务人员功利的依据是4品答题卡","options":{"A":"对社会集体贡献的大小","B":"医疗水平的高低","C":"工作态度好坏","D":"医患关系的和谐程度","E":"对医院的创收"},"answer":"A"},{"id":43,"question":"43、决定输血治疗前，经治医师应向患者或家属说明输血可能引起的不良反应和可能传播扩散的疾病，并且要征得谁的同意4品答题卡","options":{"A":"护士长","B":"主治医师","C":"输血科","D":"患者或家属","E":"其他医生"},"answer":"D"},{"id":44,"question":"44、现代医生的道德责任强调的是4品答题卡","options":{"A":"对患者负责任","B":"对集体负责任","C":"对集体和社会负责任","D":"对患者和社会负责任","E":"对社会负责任"},"answer":"D"},{"id":45,"question":"45、关于医德良心，下列说法错误的是4品答题卡","options":{"A":"是一种道德责任感和自我评价能力","B":"是对他人医疗行为的评价能力","C":"是医德情感的深化","D":"是对履行道德义务后的满足和欣慰","E":"是对没有履行道德义务的惭愧和悔恨"},"answer":"B"},{"id":46,"question":"46、最早的医学后果论可以追溯到哪位学者的医学伦理思想，他提出的“有利于病人”、“不伤害病人”原则，具有医学道德终极目的意义，成为医学行为和医学道德规范的出发点4品答题卡","options":{"A":"康德","B":"边沁","C":"亚当·斯密","D":"希波克拉底","E":"穆勒"},"answer":"D"},{"id":47,"question":"47、社会主义的医德关系应是4品答题卡","options":{"A":"谋生协作型","B":"赐舍恩惠型","C":"友好合作型","D":"排斥对立型","E":"志同对立型"},"answer":"C"},{"id":48,"question":"48、违反卫生法中有关行政管理方面的法律规定应承担的法律责任称为4品答题卡","options":{"A":"刑罚","B":"民事责任","C":"刑事责任","D":"行政责任","E":"道德责任"},"answer":"D"},{"id":49,"question":"49、以下哪项不是患方的需求4品答题卡","options":{"A":"生命安全","B":"伤病相关信息","C":"与医生建立亲密关系","D":"高质量生存","E":"合理支出"},"answer":"C"},{"id":50,"question":"50、在诊疗活动中，医患双方应当4品答题卡江西省医师定期考核健康通医师定考模拟试QUANGUOZHIYEYISHIDINGQIKAOHE考生：张慧姿类别：人文医学题量：50题时间：60分钟总分：50分得分：45分第8套考生须知：1）本培训过程采用的是阶梯式培训计划，请考生保管好自己的账号，仅限本人使用，否则可能会错失很多重要试题。2）考生不同、学习状况不同出现的模拟试题不同3）培训内容覆盖本周期医师定期考核考试范围。4）培训过程中根据考生答题情况，给出定考合格概率预测，帮助考生有针对性的进行模拟训练。5）本培训内容未经允许的不得以任何方式外泄，一经发现将会承担后果。人文医","options":{"A":"相互戒备，时刻留存证据","B":"持对立态度","C":"互相尊重，维护自身权益时遵守有关法律、法规","D":"有一方占绝对优势地位","E":"一切以自身权益为首、为重"},"answer":"C"},{"id":1,"question":"1、关于献血者的健康，以下描述不正确的是血站对献血者必须进行必要的健康体身体状况不符合献血条件的不得采集血液献血者的身体健康条件由国务院卫生行政部门规定","options":{"B":"献血者身体健康条件由检查机构决定","D":"血站对采集的血液必须进行检测"},"answer":"B"},{"id":2,"question":"2、医疗事故赔偿标准中对误工费作了明确的限定，下列说法不正确的是倍以上的，按照3倍计算的，按照本人因误工减少的固定收入计算资计算资计算","options":{"A":"患者有固定收入的，按照本人因误工减少的固定收入计算","B":"患者的固定收入高于医疗事故发生地上一年度职工年平均工资3","C":"患者的固定收入低于医疗事故发生地上一年度职工年平均工资","D":"患者无固定收入的，按照医疗事故发生地上一年度职工年平均工","E":"患者无固定收入的，按照医疗事故发生地近三年的职工年平均工"},"answer":"E"},{"id":3,"question":"3、受理申请的卫生健康主管部门对不予注册的，应当自受理申请之日起几个工作日内书面通知申请人和其所在医疗卫生机构，并说明理由。","options":{"A":"7个","B":"10个","C":"15个","D":"20个","E":"30个"},"answer":"D"},{"id":4,"question":"4、主管全国医师的机构是","options":{"A":"劳动人事部","B":"国务院卫生健康主管部门","C":"国家工商行政管理局","D":"国家食品药品监督管理局","E":"国家质量监督总局"},"answer":"B"},{"id":5,"question":"5、《传染病防治法》规定，传染病暴发、流行时，当地政府应当您选择：","options":{"A":"立即组织力量进行防治，切断传染病的传播途径","B":"限制或停止集市、集会","C":"停业、停工、停课","D":"临时征用房屋、交通工具","E":"宣布疫区"},"answer":"A"},{"id":6,"question":"6、我国提倡通过哪种途径获得供体移植器官","options":{"A":"自愿捐献","B":"互换器官","C":"器官买卖","D":"强行摘取","E":"死囚器官"},"answer":"A"},{"id":7,"question":"7、患者死亡，医患双方对死因有异议的，应当在患者死亡后几小时内进行尸检","options":{"A":"12小时","B":"24小时","C":"36小时","D":"48小时","E":"72小时"},"answer":"D"},{"id":8,"question":"8、医学技术鉴定实行回避制度，下列哪一类关系可不回避","options":{"A":"父母","B":"岳父母","C":"兄妹","D":"同学","E":"姐弟"},"answer":"D"},{"id":9,"question":"9、以下哪项不属于《药品管理法》制定的目的","options":{"A":"加强药品管理","B":"保证药品质量","C":"提高药品产量","D":"保障人体用药安全","E":"促进公众健康"},"answer":"C"},{"id":10,"question":"10、医师应当按照有关规定及时向所在医疗卫生机构或有关部门、机构报告的情形不包括","options":{"A":"发生医疗事故","B":"发现传染病疫情","C":"患者涉嫌伤害事件","D":"患者非正常死亡","E":"患者拖欠医药费"},"answer":"E"},{"id":11,"question":"11、医学心理学研究方法根据研究性质分为","options":{"A":"横断研究和纵向研究","B":"描述性和控制性研究","C":"前瞻性研究和回顾性研究","D":"基础研究和应用研究","E":"基础研究和理论研究"},"answer":"B"},{"id":12,"question":"12、在巴甫洛夫的经典条件反射实验中，狗得到食物后的唾液分泌属于","options":{"A":"经典条件反射","B":"操作性条件反射","C":"非条件反射","D":"有条件反射","E":"反射"},"answer":"C"},{"id":13,"question":"13、根据精神分析学说，下列叙述正确的是","options":{"A":"本我中的基本需求是“生之本能”","B":"自我服从于快乐原则","C":"自我是道德化了的超我","D":"一个完整人格，超我内容是最重要的","E":"人的精神是由本我和超我组成的"},"answer":"A"},{"id":14,"question":"14、心理咨询师毫无保留地接受来访者，完全接受来访者的是非标准和价值判断，即使其说出一些“不可能被别人接受”的观点或行为，也得到心理咨询师的积极关注。这称之为","options":{"A":"条件性积极关注","B":"无条件积极关注","C":"本能性积极关注","D":"职业性积极关注","E":"顺从型积极关注"},"answer":"B"},{"id":15,"question":"15、关于成功的心理测验，下列哪项不正确","options":{"A":"良好的效度","B":"良好的信度","C":"必须有常模","D":"测验指导语必须因人而异","E":"测验条件必须固定"},"answer":"D"},{"id":16,"question":"16、“心理障碍大多为幼年压抑的潜意识冲突而引起”。持这种观点的学派是","options":{"A":"心理生理学派","B":"人本主义学派","C":"认知行为学派","D":"行为主义学派","E":"精神分析学派"},"answer":"E"},{"id":17,"question":"17、在GAS模式中，机体发生不可逆转改变的阶段是","options":{"A":"衰竭期","B":"阻抗期","C":"警戒期","D":"激发期","E":"警戒期和激发期"},"answer":"A"},{"id":18,"question":"18、关于评定量表的特点，以下错误的是","options":{"A":"客观","B":"数量化","C":"经济","D":"趣味性","E":"内容细致"},"answer":"D"},{"id":19,"question":"19、心理咨询和治疗的原则不包括以下哪项","options":{"A":"保密性原则","B":"自愿性原则","C":"对当事人负责","D":"时间与感情限定","E":"教育性原则"},"answer":"E"},{"id":20,"question":"20、通过穿着异性服装而得到性兴奋的性变态形式，称之为","options":{"A":"恋童癖","B":"恋物癖","C":"异装癖","D":"露阴癖","E":"妄想症"},"answer":"C"},{"id":21,"question":"21、在我国开展人类辅助生殖技术，下列各项中符合卫生部制定的伦理原则的是","options":{"A":"一名供精者给5名以上的妇女受孕","B":"给单身妇女实施人工授精","C":"不得实施非医学需要的性别选择","D":"对供精者实施商品化","E":"由医务人员做主对剩余的胚胎进行处理"},"answer":"C"},{"id":22,"question":"22、人体试验的目的应该是印","options":{"A":"通过促进医学科学的发展而改善人类环境、造福人类","B":"服务于战争与时局","C":"满足个人的研究兴趣","D":"服务于所在医院的需要","E":"服务于研究所发展的需要"},"answer":"A"},{"id":23,"question":"23、医学模式转变对医学伦理学产生的影响是","options":{"A":"医学更加专业化","B":"医疗技术复杂化","C":"研究的范围和深度扩大","D":"医患关系复杂化","E":"医学更加专业化和医疗技术复杂化"},"answer":"C"},{"id":24,"question":"24、在医学上能够做到的","options":{"A":"就是伦理学上应该做的","B":"在伦理学上不一定是应该做的","C":"在伦理学上是不应该做的","D":"在伦理学上是缺乏根据的","E":"都是经过伦理学检验的"},"answer":"B"},{"id":25,"question":"25、医学伦理学是研究什么的一门学科","options":{"A":"行为方式","B":"医学道德","C":"法律规范","D":"科研方法","E":"医疗行为"},"answer":"B"},{"id":26,"question":"26、以下符合临终关怀伦理原则的做法是弃治疗","options":{"A":"想方设法延长病人的生命，以使其获得更长的寿命","B":"研制更加安全可靠的药物，帮助病人安详辞世","C":"由于临终病人生命质量通常都比较低，没有幸福可言，应及早放","D":"努力减轻临终病人的身体疼痛和心理不适，提高其生命质量","E":"以上都不是"},"answer":"D"},{"id":27,"question":"27、执行脑死亡标准的伦理意义应除外","options":{"A":"弥补传统的死亡标准的不足","B":"有利于科学地判断死亡","C":"更体现了对生命的尊重","D":"直接地达到开展器官移植的目的","E":"客观上有利于节约卫生资源"},"answer":"D"},{"id":29,"question":"29、关于涉及人体的临床医学研究，以下说法正确的是","options":{"A":"必须在开始之前提交伦理委员会审查","B":"在进行中必须提交伦理委员会审查","C":"必须在开始之后提交伦理委员会审查","D":"必须在完成之后提交伦理委员会进行监督","E":"只要遵守国际国内准则就无需提交伦理委员会审查"},"answer":"A"},{"id":30,"question":"30、临床医学研究中的知情同意原则，主要体现在","options":{"A":"受试者在没有任何压力和自愿状态下进行","B":"对无行为能力的受试者应获得监护人的同意","C":"向受试者提供研究目的、疗效、危险及保护措施的基本信息","D":"受试者是否接受试验有自由选择的权利","E":"以上都是"},"answer":"E"},{"id":31,"question":"31、解释病情时，下列哪些来自患者的非言语信息提示可能需要先停下","options":{"A":"点头","B":"发愣","C":"目光专注","D":"会心微笑","E":"边听边记录"},"answer":"B"},{"id":32,"question":"32、解释病情过程中，患者的哪种肢体语言提示我们继续讲述","options":{"A":"频频看表","B":"前倾注视","C":"皱眉叹气","D":"低头玩手机","E":"注视无关的人"},"answer":"B"},{"id":33,"question":"33、以下哪一条件可以提高患者依从性印","options":{"A":"患者遗忘医生交待的信息","B":"患者和医生对疾病的看法不一致","C":"患者对医生护士不满意","D":"患者感觉自身更为权威","E":"患者和医生对治疗达成一致"},"answer":"E"},{"id":34,"question":"34、与患者的非语言沟通技巧中，最直接也最常用的是","options":{"A":"目光凝视","B":"面部表情","C":"身体姿势及直接的身体接触","D":"肢体动作","E":"与患者之间的空间距离与位置"},"answer":"B"},{"id":35,"question":"35、下面哪项技能对于了解患者病情无益","options":{"A":"开放式问话方式","B":"打断病人诉说","C":"了解病人的期望","D":"倾听病人的叙述","E":"向知情人或陪诊者询问"},"answer":"B"},{"id":36,"question":"36、医患交流时下面哪项是不正确的","options":{"A":"医生要主动使用肢体语言，使患者感到医生对他们的关心与重视","B":"看病人时，完全可以不用注意病人的身体姿势","C":"通过观察患者的表情了解患者的心理感觉","D":"医务人员应读懂患者身体姿势的含义","E":"医务人员应表示谦恭有礼"},"answer":"B"},{"id":37,"question":"37、医患关系的重要性不包括","options":{"A":"提高病人依从性","B":"有利于医患关系模式转变为共同参与型","C":"造就良好的心理气氛","D":"提高病人的社交能力","E":"本身就是一种治疗手段"},"answer":"D"},{"id":38,"question":"38、对于疾病患者常常有自身的解释，以下哪种提问适合了解患者的疾病归因","options":{"A":"“您对这个病想了解什么？”","B":"“您对医生有什么要问的？”","C":"“您知道应该怎么治疗吗？","D":"“您对这个病了解多少？”","E":"“您对治疗有什么顾虑？”"},"answer":"D"},{"id":39,"question":"39、当对病情的解释已经说完，为了确保患者理解了医生的解释，需要做的是","options":{"A":"对于病情再多解释几句","B":"医生自己回忆一下解释过程","C":"请患者复述已经了解到的信息","D":"停顿一段时间，稍事休息","E":"请患者继续他想说的话题"},"answer":"C"},{"id":40,"question":"40、对医患之间信托关系的正确理解是","options":{"A":"陌生人关系","B":"不同于一般陌生人关系","C":"类似于陌生人关系","D":"父子关系","E":"主动-被动关系"},"answer":"B"},{"id":41,"question":"41、中国古代医德的思想不包括","options":{"A":"探索研究，大胆创新的敬业精神","B":"不畏权势，忠于医业的献身精神","C":"一心救治，不畏艰苦的服务态度","D":"不图名利，清廉正直的道德品质","E":"仁爱救人，赤诚济世的事业准则"},"answer":"A"},{"id":42,"question":"42、反映医患之间权利关系的正确观点是","options":{"A":"强调维护医生的权利","B":"强调维护医院院长的权利","C":"强调维护护士的权利","D":"强调维护患者的权利","E":"强调维护家属的权利"},"answer":"D"},{"id":43,"question":"43、医师应当具备的基本素质不包括","options":{"A":"良好的职业道德","B":"熟练的医疗技术水平","C":"发扬人道主义精神","D":"履行防病治病、救死扶伤、保护人民健康的神圣职责","E":"任劳任怨，不计报酬"},"answer":"E"},{"id":44,"question":"44、下列哪项是医师在执业活动中应享有的权利15：515月30日周六","options":{"A":"宣传普及卫生保健知识","B":"尊重患者隐私权","C":"参加专业培训，接受继续医学教育","D":"努力钻研业务，及时更新知识","E":"爱岗敬业，努力工作"},"answer":"C"},{"id":45,"question":"45、以下哪项不属于医师在执业活动中履行的义务","options":{"A":"保护患者隐私","B":"遵守职业道德","C":"开展健康教育","D":"参与民主管理","E":"提高专业技术"},"answer":"D"},{"id":46,"question":"46、医务人员修养的根本途径和方法是","options":{"A":"坚持学习医德的理论知识","B":"坚持持之以恒","C":"坚持自我评价","D":"追求慎独","E":"坚持医疗卫生实践"},"answer":"E"},{"id":47,"question":"47、病人的权利受到关注的社会背景是","options":{"A":"人的权利意识、参与意识增强和对人的本质的进一步认识","B":"医患间医学知识的差距逐渐缩小","C":"对人的本质有了进一步认识","D":"意识到医源性疾病的危害","E":"世界性的医患关系冷漠化"},"answer":"A"},{"id":48,"question":"48、在研究中，利益冲突可能会带来的危害是15：515月30日周六","options":{"A":"危害研究者-受试者之间的信托关系","B":"危害医学这门作为“仁术\"的专业","C":"对受试者、研究者、研究机构和社会都有害","D":"危害医患关系","E":"危害病人或受试者"},"answer":"E"},{"id":49,"question":"49、以一句话概括医生职业化精神及医德核心，下列哪项正确15：515月30日周六","options":{"A":"不惜一切代价给予病人正确、及时、有效的诊断治疗","B":"以病人的利益为重，病人的利益高于一切","C":"以尽可能最小的费用为病人达到最有效的治疗效果","D":"医疗行为最重要是对得起自己的良心","E":"医师必须努力学习，不断更新医学知识"},"answer":"B"},{"id":49,"question":"49、以一句话概括医生职业化精神及医德核心，下列哪项正确","options":{"A":"不惜一切代价给予病人正确、及时、有效的诊断治疗","B":"以病人的利益为重，病人的利益高于一切","C":"以尽可能最小的费用为病人达到最有效的治疗效果","D":"医疗行为最重要是对得起自己的良心","E":"医师必须努力学习，不断更新医学知识"},"answer":"B"},{"id":50,"question":"50、以下不属于医德关系的是","options":{"A":"医患关系","B":"医学科研中的道德观念","C":"医社关系","D":"患者之间的关系","E":"医医关系"},"answer":"D"},{"id":28,"question":"28、关于医学伦理学的任务，以下错误的是","options":{"A":"反映社会对医学的需求","B":"为医学的发展导向","C":"为符合道德的医学行为辩护","D":"努力解决医学活动中产生的伦理问题","E":"满足患者的所有要求和利益"},"answer":"E"},{"id":1,"question":"1、根据《传染病防治法》规定，有权定期公布本行政区域的传染病疫情信息的是自治区、直辖市人民政府卫生行政部门","options":{"A":"省、","B":"设区市人民政府","C":"设区市人民政府卫生行政部门","D":"县、区、市人民政府卫生行政部门","E":"各地方医院"},"answer":"A"},{"id":2,"question":"2、对于《乡村医生从业管理条例》的适用对象，以下说法正确的是卫生机构从事预防、保健和一般医疗服务的乡村医生人员15：515月30日周六","options":{"A":"尚未取得执业医师资格或者执业助理医师资格，经注册在村医疗","B":"有执业医师资格的","C":"按照国家有关规定取得医学专业技术职称和医学专业技术职务的","D":"计划生育技术服务机构中的医师","E":"军队医师"},"answer":"A"},{"id":3,"question":"3、《中华人民共和国献血法》规定，献血者两次献血的时间间隔不得少于","options":{"A":"一个月","B":"二个月","C":"三个月","D":"四个月","E":"六个月"},"answer":"E"},{"id":4,"question":"4、《中华人民共和国药品管理法》规定的药品是指用于15：525月30日周六","options":{"A":"防病、治病的特殊商品","B":"预防、治疗人的疾病的物质","C":"预防、诊断人的疾病的物质","D":"预防、治疗、诊断人的疾病的物质","E":"预防、治疗、诊断人及动物疾病的物质"},"answer":"D"},{"id":5,"question":"5、依据《麻醉药品管理条例细则》，麻醉药品注射剂每张处方不得超过人卷水印","options":{"A":"一日常用量","B":"二日常用量","C":"三日常用量","D":"四日常用量","E":"五日常用量"},"answer":"A"},{"id":6,"question":"6、我国艾滋病防治工作坚持的方针是","options":{"A":"预防为主，防治结合","B":"政府领导，全社会共同参与","C":"宣传教育，行为干预","D":"行为干预，关怀救助","E":"统一协调，综合防治"},"answer":"A"},{"id":7,"question":"7、未经医师（士）亲自诊查患者或亲自接产，医疗机构不得出具某些证明文件，但可以出具","options":{"A":"疾病诊断书","B":"健康证明书","C":"死产报告书","D":"死亡证明书","E":"医疗纠纷分析书面证言"},"answer":"E"},{"id":8,"question":"8、患者应当遵守医疗秩序和医疗机构有关就诊、治疗、检查的规定，配合医务人员开展诊疗活动，如实提供","options":{"A":"与经济有关的信息","B":"与家庭有关的信息","C":"与病情有关的信息","D":"与情感有关的信息","E":"与认知有关的信息"},"answer":"C"},{"id":9,"question":"9、医疗机构在下列哪种情形下，不应当对直接负责的主管人员和其他直接责任人员处以相关处罚15：525月30日周六","options":{"A":"篡改病历资料的","B":"伪造病历资料的","C":"隐匿病历资料的","D":"复制病历资料的","E":"毁灭病历资料的"},"answer":"D"},{"id":10,"question":"10、处方开具当日有效，特殊情况下可以延长有效期，但有效期最长不得超过","options":{"A":"2天","B":"3天","C":"5天","D":"7天","E":"10天"},"answer":"B"},{"id":11,"question":"11、病感是个体的一种患病的什么体验15：525月30日周六","options":{"A":"主观","B":"客观","C":"主观与客观","D":"躯体","E":"客观和躯体"},"answer":"A"},{"id":12,"question":"12、青春期自我意识中的主要矛盾不包括16:17","options":{"A":"理想与现实","B":"学习与恋爱","C":"原我与超我","D":"独立与依赖","E":"交往与封闭"},"answer":"C"},{"id":33,"question":"33、轻度智力低下是指智商（韦氏智力量表划分标准）在2品答题卡","options":{"A":"85～115","B":"70~85","C":"55~70","D":"40~55","E":"25~40"},"answer":"?"},{"id":13,"question":"13、具有明确识记目的，运用一些有助于识记的方法，并需要做出意志努力的识记是","options":{"A":"有意识记","B":"意义识记","C":"机械识记","D":"不随意识记","E":"意义识记和机械识记"},"answer":"A"},{"id":14,"question":"14、在以下疾病中，符合心身疾病的是15：525月30日周六","options":{"A":"禽流感","B":"脑外伤","C":"胃溃疡","D":"焦虑症","E":"精神分裂症"},"answer":"C"},{"id":15,"question":"15、个体在觉察到威胁或挑战后，会产生一系列的生理和心理反应，这些反应称为","options":{"A":"心理冲突","B":"心理应激","C":"心理挫折","D":"情绪","E":"认知"},"answer":"B"},{"id":16,"question":"16、以下哪项不属于医学心理学分支","options":{"A":"健康心理学","B":"神经心理学","C":"临床心理学","D":"社会心理学","E":"护理心理学"},"answer":"D"},{"id":17,"question":"17、“本我”遵循的是","options":{"A":"享乐原则","B":"现实原则","C":"至善原则","D":"理性原则","E":"至美原则"},"answer":"A"},{"id":18,"question":"18、心理过程包括","options":{"A":"动机、兴趣、世界观","B":"认知、人格、行为","C":"认知、情绪、意志","D":"气质、性格、能力","E":"自我认识、自我体验、自我调控"},"answer":"C"},{"id":19,"question":"19、马斯洛认为需要的最高层次为","options":{"A":"归属与爱","B":"自我实现","C":"尊重","D":"安全","E":"生理"},"answer":"B"},{"id":20,"question":"20、患病时，最难以满足的是","options":{"A":"生理需要","B":"安全需要","C":"尊重需要","D":"自我成就的需要","E":"生理需要和安全需要"},"answer":"D"},{"id":21,"question":"21、在公正的内容原则中，进行公正分配的根据不包括15：535月30日周六","options":{"A":"根据个人能力","B":"根据对社会的贡献","C":"根据个人的地位","D":"根据科研价值","E":"根据个人需要"},"answer":"C"},{"id":22,"question":"22、关于对受试者产生意外损伤的公平赔偿应遵循的原则，下列哪项除外","options":{"A":"事实清楚","B":"责任分明","C":"结论准确","D":"照顾弱者","E":"赔偿有章"},"answer":"D"},{"id":23,"question":"23、临床医学研究中的知情同意原则，主要体现在","options":{"A":"受试者在没有任何压力和自愿状态下进行","B":"对无行为能力的受试者应获得监护人的同意","C":"向受试者提供研究目的、疗效、危险及保护措施的基本信息","D":"受试者是否接受试验有自由选择的权利","E":"以上都是"},"answer":"E"},{"id":24,"question":"24、在我国开展人类辅助生殖技术，下列各项中符合卫生部制定的伦理原则的是","options":{"A":"一名供精者给5名以上的妇女受孕","B":"给单身妇女实施人工授精","C":"不得实施非医学需要的性别选择","D":"对供精者实施商品化","E":"由医务人员做主对剩余的胚胎进行处理"},"answer":"C"},{"id":25,"question":"25、在医学上能够做到的","options":{"A":"就是伦理学上应该做的","B":"在伦理学上不一定是应该做的","C":"在伦理学上是不应该做的","D":"在伦理学上是缺乏根据的","E":"都是经过伦理学检验的"},"answer":"B"},{"id":26,"question":"26、医学伦理原则不含","options":{"A":"不伤害","B":"公正","C":"尊重","D":"胆识","E":"有利"},"answer":"D"},{"id":27,"question":"27、在通常情况下，手术治疗前最重要的伦理原则是","options":{"A":"安慰家属","B":"检查周全","C":"减轻病人的疑虑","D":"知情同意","E":"确定手术方式"},"answer":"D"},{"id":28,"question":"28、知情同意伦理原则的含义是15：535月30日周六","options":{"A":"让病人了解有关医疗信息","B":"让病人自主选择医疗方案","C":"病人无条件服从医务人员提出的医疗方案","D":"病人在知情基础上对医疗方案做出自主选择","E":"让病人了解疾病转归"},"answer":"D"},{"id":29,"question":"29、关于人类胚胎干细胞研究和应用的伦理原则，以下错误的是","options":{"A":"无论胚胎是不是人，都应该得到尊重","B":"需先经动物实验等措施，以符合安全和有效的原则","C":"禁止故意生产、销售、买卖配子和胚胎等，以防止商品化","D":"配子和胚胎等属于个人财产，允许买卖，符合公平的原则","E":"与病人或受试者有关的信息应充分告知"},"answer":"D"},{"id":30,"question":"30、关于实施人类辅助生殖技术的伦理原则，以下不恰当的是","options":{"A":"知情同意的原则","B":"控制商品化的原则","C":"互盲和保密的原则","D":"维护社会公益的原则","E":"自愿的原则"},"answer":"B"},{"id":31,"question":"31、以下哪项可称为“棘手病人”","options":{"A":"喜欢挑战医生的病人","B":"文化程度低下的病人","C":"人际关系有障碍的病人","D":"想知道更多的病人","E":"希望同医生展开讨论的人"},"answer":"C"},{"id":32,"question":"32、对于随访的安排，最明确的是","options":{"A":"“记得来复诊。”","B":"“有时间的时候来复诊。’","C":"“药吃完了再来看看。，","D":"“下个月再看一次门诊。","E":"“4周以后的周五上午来复诊。，"},"answer":"E"},{"id":34,"question":"34、关于患者参与医疗决策的积极意义，以下说法错误的是","options":{"A":"提高患者依从性","B":"激发患者的自主意识","C":"体现以患者为中心","D":"引起患者的逆反","E":"提高患者满意度"},"answer":"D"},{"id":35,"question":"35、在接待患者初次就诊时，医生赢得患者及家属信任的关键是","options":{"A":"具备高超的医疗技术","B":"承诺以低廉的医疗费用给患者做诊断治疗","C":"打扮得体，仪表端庄，言谈从容不迫","D":"表达尊重、真诚、关爱及同情、理解","E":"以敷衍的态度给患者做诊断治疗"},"answer":"D"},{"id":36,"question":"36、如果因为医生的错误发生医患纠纷，一些保险公司向医生推荐的道歉方法不包括15：565月30日周六","options":{"A":"以积极的方式来对待病人的投诉","B":"承认对病人造成的影响","C":"真诚地向病人道歉","D":"不倾听病人的诉说","E":"给予病人适当的经济赔偿"},"answer":"D"},{"id":37,"question":"37、面对一个愤怒的患者，医生得让这个生气的人知道，你听到、看到并理解他的感受。这样做的目的是什么","options":{"A":"表达同情心","B":"表达责任心","C":"表达同理心","D":"表达怜悯之心","E":"表达爱心"},"answer":"C"},{"id":38,"question":"38、关于医患沟通的说法，下列哪项是正确的15：565月30日周六","options":{"A":"沟通能力由性格决定","B":"随着工作经验的积累，沟通能力也会不断提高","C":"医生很忙，没有时间进行沟通","D":"沟通能力是可以通过学习获得的","E":"医患沟通是单向性的"},"answer":"D"},{"id":39,"question":"39、如果患者对你的医疗行为某一方面表示不满，抱怨不已，你首先应解释","options":{"A":"沉默不声，任患者抱怨，不发表观点不表示看法","B":"立即解释这是科主任决定的，你只是执行，不是你的过错","C":"主动倾听，对他的感受表示理解同情，然后一起分析原因，试图","D":"反问患者：“不是事先已征得你的同意了吗？","E":"据理力争，解释自己的做法"},"answer":"C"},{"id":40,"question":"40、医生：“您的肌肉疼痛可以通过锻炼得到缓解。”患者：“这对别人可能有用，但它不适合我。”此时使用哪一种方法继续会谈可能最有效「1分","options":{"A":"“不会的，对于您一定同样有效。”","B":"“您这么说就不对了，我可以举出很多成功的例子。，","C":"“您是不是怕疼啊？这可不像是成年人说的话。，","D":"“您怎么会这么认为呢？能跟我说说吗？”","E":"“您如果不信可以问问别的病人。”"},"answer":"D"},{"id":41,"question":"41、属于医德意识现象的是15：565月30日周六","options":{"A":"医德行为","B":"医德信念","C":"医德评价","D":"医德修养","E":"医德教育"},"answer":"B"},{"id":42,"question":"42、医疗单位必须作为目标管理的重要内容，衡量和评价一个单位工作的好坏的重要标准是15：565月30日周六","options":{"A":"医疗技术水平","B":"管理经营水平","C":"医院经济效益","D":"成本核算","E":"医德医风建设"},"answer":"E"},{"id":43,"question":"43、在临床医学研究时对受试者选择的最佳道德原则是","options":{"A":"充分权衡受试者的负担和权益，受益要大于负担","B":"受试者的负担和权益要大体持平","C":"只要能挽救生命，受试者的权益可小于负担","D":"只要病人同意，可不考虑受试者的负担和权益","E":"以上都不是"},"answer":"A"},{"id":44,"question":"44、导致临床医疗事故与差错的许多原因中，最应引起重视的是","options":{"A":"医务人员的经验不足","B":"医务人员的责任心不强","C":"医院设备力量不够先进","D":"医务人员的技术水平差","E":"医院管理能力不强"},"answer":"B"},{"id":45,"question":"45、全社会应当尊重医师，医师依法履行职责时应受","options":{"A":"全社会监督","B":"法律保护","C":"医疗机构的保护","D":"卫生行政部门保护","E":"群众支持"},"answer":"B"},{"id":46,"question":"46、社会主义医德基本原则三个方面的内容是","options":{"A":"单独存在，互不联系","B":"相互联系，互不渗透","C":"相互依存，相互渗透","D":"相互联系，可分可合","E":"相互联系，不可分割"},"answer":"C"},{"id":47,"question":"47、医务人员在申报或实施科研项目中，如有抄袭、编造或篡改科研数据和图表，是违反了哪项行为规范","options":{"A":"不利用执业之便谋取不正当利益","B":"廉洁自律、恪守医德","C":"忠诚职业，尽职尽责","D":"互相尊重，和谐共事","E":"诚实守信，抵制学术不端行为"},"answer":"E"},{"id":48,"question":"48、不属于我国社会主义医德基本原则内容的一项是","options":{"A":"实行社会主义、人道主义","B":"防病治病","C":"中西医并重","D":"救死扶伤","E":"全心全意为人民身心健康服务"},"answer":"C"},{"id":49,"question":"49、《中华人民共和国医师法》规定，医师对急危患者采取紧急措施进行诊治处置的态度是15：575月30日周六","options":{"A":"可以","B":"应当","C":"视情况","D":"在保障不欠费的情况下","E":"听从上级医师的指令"},"answer":"B"},{"id":50,"question":"50、对尊重病人自主权的正确理解是15：575月30日周六健康通医师定考模拟试QUANGUOZHIYEYISHIDINGQIKAOHE考生：张慧姿类别：人文医学题量：50题时间：60分钟总分：50分得分：47分第套考生须知：1）本培训过程采用的是阶梯式培训计划，请考生保管好自己的账号，仅限本人使用，否则可能会错失很多重要试题。2）考生不同、学习状况不同出现的模拟试题不同3）培训内容覆盖本周期医师定期考核考试范围。4）培训过程中根据考生答题情况，给出定考合格概率预测，帮助考生有针对性的进行模拟训练。5）本培训内容未经允许的不得以任何方式外泄，一经发现将会承担后果。人文医重新模查看答学拟案","options":{"A":"此准则适用于所有患者","B":"此准则适用于病人的所有自我决定","C":"医生的任何干预都是不道德的","D":"病人有权根据自身状况作出理性决定","E":"一切后果患者自负，医生不需承担任何责任"},"answer":"D"},{"id":1,"question":"1、医患双方申请医疗纠纷行政调解的，医患双方经卫生主管部门调解达成一致的，应当签署15：575月30日周六","options":{"A":"知情同意书","B":"赔偿协议","C":"诉状","D":"调解协议书","E":"授权委托书"},"answer":"D"},{"id":2,"question":"2、由省、自治区、直辖市人民代表大会及其常委会制定的医疗卫生方面的规范性文件称作","options":{"A":"卫生法规","B":"卫生规章","C":"地方卫生法规","D":"卫生法","E":"行政法"},"answer":"C"},{"id":3,"question":"3、我国公民在医院就医需要用血时，只需交付的费用包括15：575月30日周六","options":{"A":"用于血液的采集、储存、分离、检验等费用","B":"用于血液的包装、储存、运输费用","C":"医院为患者输血过程所产生的费用","D":"血站采供血的费用和血液的价格","E":"用于血液的储存、检验等费用"},"answer":"A"},{"id":4,"question":"4、如果献血者身体状况不符合献血条件，血站应如何对待用15：575月30日周六","options":{"A":"血站不得采集血液，不必向其说明情况","B":"血站应先采集献血者的血液，如果血液检测正常就可以供临床使","C":"血站应向其说明情况，不得采集血液","D":"血站应向其说明情况，并收取适当的检查费用","E":"血站应向其说明情况，可采集血液"},"answer":"C"},{"id":5,"question":"5、违反卫生法中有关行政管理方面的法律规定应承担的法律责任称为","options":{"A":"刑罚","B":"民事责任","C":"刑事责任","D":"行政责任","E":"道德责任"},"answer":"D"},{"id":6,"question":"6、行政机关追究行政责任具有","options":{"A":"强制性","B":"讨论性","C":"义务性","D":"可以协商解决","E":"可以剥夺人身自由"},"answer":"A"},{"id":7,"question":"7、根据《处方管理办法》规定，开具西药、中成药处方，每一种药品应当另起一行，每张处方不得超过几种药品","options":{"A":"3种","B":"4种","C":"5种","D":"6种","E":"7种"},"answer":"C"},{"id":8,"question":"8、处方标准由以下哪个机构统一规定","options":{"A":"卫生部","B":"省级行政管理部门","C":"医疗机构","D":"医疗机构按照法律法规制定","E":"省级卫生行政部门"},"answer":"A"},{"id":9,"question":"9、任何单位或者个人开展诊疗活动，必须依法取得《医疗机构执业许可证》D、《医疗机构校验申请书》","options":{"A":"《设置医疗机构批准书》","B":"《设置医疗机构备案回执》","E":"《医疗机构申请变更登记注册书》"},"answer":"C"},{"id":10,"question":"10、医疗机构在从事医疗卫生技术工作中，对非卫生技术人员K印15：585月30日周六","options":{"A":"可以使用","B":"尽量不用","C":"不得使用","D":"在次要的科室可以使用","E":"以上都不是"},"answer":"C"},{"id":11,"question":"11、关于情绪情感的作用，下列表述不正确的是","options":{"A":"积极的情绪情感有助于工作效率的提高","B":"消极的情绪情感会影响工作效率","C":"只有在身心放松的状态下才能发挥最佳工作效率","D":"情绪是心身联系的纽带，临床上许多常见病都与不良情绪有关","E":"人际情感一旦形成就不易改变"},"answer":"C"},{"id":12,"question":"12、解释技术的正确做法是","options":{"A":"准确把握情况","B":"使用专业术语","C":"不分时间、场合","D":"将解释强加给患者","E":"强迫求助者执行"},"answer":"A"},{"id":13,"question":"13、关于应对的说法，以下错误的是15：585月30日周六","options":{"A":"应对是一种心理现象","B":"应对是一种心理行为策略","C":"应对是人面对应激源时的一种反应","D":"应对都能消除自己的紧张","E":"应对过程是通过努力克服困难的过程"},"answer":"D"},{"id":14,"question":"14、遭受急剧、严重的精神打击刺激后，数分钟或数小时发病的精神障碍称为","options":{"A":"情感障碍","B":"急性应激障碍","C":"认知障碍","D":"创伤后应激障碍","E":"感情障碍"},"answer":"B"},{"id":15,"question":"15、心理治疗成功的关键是","options":{"A":"患者的主动求医","B":"医生的医术","C":"良好的医患关系","D":"家属的配合","E":"以上均是"},"answer":"E"},{"id":16,"question":"16、给恋物癖者使用电击的治疗方法属于","options":{"A":"家庭脱敏","B":"冲击疗法","C":"厌恶疗法","D":"松弛疗法","E":"自由联想"},"answer":"C"},{"id":17,"question":"17、个体与社会人和社团组织的精神上的和物质上的联系程度称为","options":{"A":"人际关系","B":"社会角色","C":"社会支持","D":"应激的内部资源","E":"社会关系"},"answer":"C"},{"id":18,"question":"18、选择一个良好的心理测量工具的原则，不包括","options":{"A":"符合测验目的","B":"区分力强","C":"待验证的工具","D":"信度高的工具","E":"符合测验的适用范围"},"answer":"C"},{"id":19,"question":"19、透析治疗患者心理反应中的悲观绝望期常常是在","options":{"A":"透析治疗前","B":"透析治疗开始1~3周内","C":"透析治疗中期","D":"透析治疗后3～6个月","E":"透析治疗1年后"},"answer":"A"},{"id":20,"question":"20、应用心理测验应遵循人卷水印","options":{"A":"自主性原则","B":"实效性原则","C":"时限性原则","D":"客观性原则","E":"启迪性原则"},"answer":"D"},{"id":21,"question":"21、医学模式转变在医学伦理方面的重要性是15：585月30日周六","options":{"A":"促进了医学思维方式的变革","B":"提高了社会防治疾病的地位","C":"实现了在更高层次上对人的健康的全面关怀","D":"加速了祖国医学的整理和提高","E":"促进了医师知识结构的现代化"},"answer":"C"},{"id":22,"question":"22、关于医学伦理学基本原则的说法，以下正确的是","options":{"A":"四个基本原则中不伤害原则是最重要的","B":"在实际应用中，这四个原则只有在不冲突的情况下才有效","C":"四个基本原则中有利原则是最重要的","D":"这四个原则中公正原则是最不重要的","E":"这四个原则之间存在冲突的情况，需要具体判断"},"answer":"E"},{"id":23,"question":"23、关于人体试验的第一个伦理学文献是D、《东京宣言》","options":{"A":"《赫尔辛基宣言》","B":"《纽伦堡法典》","C":"《日内瓦宣言》","E":"《夏威夷宣言》"},"answer":"B"},{"id":24,"question":"24、以下哪项不属于生殖技术的伦理问题","options":{"A":"谁应该是孩子的父母","B":"影响后代的健康成长","C":"导致人类伦理关系的混乱","D":"影响人类基因的纯洁性","E":"商品化问题"},"answer":"D"},{"id":25,"question":"25、在下列各项中，违背卫生部颁布的人类辅助生殖技术伦理原则的是使用","options":{"A":"捐赠的精子","B":"亲属代孕","C":"卵胞浆内单精子注射","D":"捐赠的卵子","E":"植入前胚胎遗传学诊断"},"answer":"B"},{"id":26,"question":"26、以下哪项是医学伦理学的特征之一15：585月30日周六","options":{"A":"灵活性","B":"集体性","C":"继承性","D":"组织性","E":"非规范性"},"answer":"C"},{"id":27,"question":"27、当医师进行试验性临床医疗时，应当","options":{"A":"经医院批准","B":"征得本人同意","C":"征得患者本人或者其家属同意","D":"经医院批准并征得患者本人或者其家属同意","E":"经科室批准"},"answer":"D"},{"id":28,"question":"28、执行脑死亡标准的伦理意义应除外","options":{"A":"弥补传统的死亡标准的不足","B":"有利于科学地判断死亡","C":"更体现了对生命的尊重","D":"直接地达到开展器官移植的目的","E":"客观上有利于节约卫生资源"},"answer":"D"},{"id":29,"question":"29、社会主义市场经济条件下加强医学伦理教育的必要性主要取决于","options":{"A":"公正分配医药卫生资源的要求","B":"实现医疗活动道德价值的要求","C":"协调医际关系的要求","D":"合理解决卫生劳务分配问题的要求","E":"正确处理市场经济对医学服务正、负双重效应的要求"},"answer":"E"},{"id":30,"question":"30、医学伦理学尊重原则应除外的内容是","options":{"A":"公平分配卫生资源","B":"尊重病人及家属的自主性或决定","C":"尊重病人的知情同意权","D":"保守病人的秘密","E":"保护病人的隐私"},"answer":"A"},{"id":31,"question":"31、在医患沟通过程中如果要用医学术语，尽量避免采用哪种方法「1分","options":{"A":"用图片解释说明","B":"用模型解释说明","C":"口头解释说明","D":"用录像形象化解释说明","E":"仍用专业术语解释，以显示自己的权威"},"answer":"E"},{"id":32,"question":"32、询问胃溃疡患者对疾病的认识，下列问句中比较有效的是","options":{"A":"“您得了胃溃疡，您已经清楚了吧？”","B":"“您能说说对胃溃疡的了解吗？”","C":"“胃溃疡是一种常见病，您不陌生吧？’","D":"“您身边有人得胃溃疡吗？’","E":"“您是否能接受服用胃溃疡的药物？”"},"answer":"B"},{"id":33,"question":"33、提高病人依从性的方法不包括","options":{"A":"及时纠正病人的不良行为","B":"纠正病人对检查和治疗措施的错误认识","C":"建立融洽的医患关系","D":"提高病人对医嘱的理解和记忆程度","E":"教会病人自我监测"},"answer":"A"},{"id":34,"question":"34、讨论治疗方案后，为确保患者知道自己应该做些什么，可以使用的方法是","options":{"A":"请患者小结一下自己需要做的事","B":"请患者小结一下医生需要做的事","C":"结束谈话，双方道别","D":"再聊一些无关的事情","E":"再次向患者表示理解和同情"},"answer":"A"},{"id":35,"question":"35、就康复训练问题与术后的患者进行沟通，以下哪种做法可以调动患者的参与","options":{"A":"安慰患者什么都不用去想","B":"请护士把患者的生活照顾好","C":"确保患者理解康复训练对他的帮助","D":"护士记录并向医生报告患者的康复训练情况","E":"告诉患者康复训练是一项艰难的任务"},"answer":"C"},{"id":36,"question":"36、以下哪一个医嘱更容易被记住和执行","options":{"A":"“每天跑步20分钟。”","B":"“保持足够的运动量。","C":"“加强有氧运动。”","D":"“生命在于运动。","E":"“避免一直呆在家里。”"},"answer":"A"},{"id":37,"question":"37、关于协商治疗方案的步骤，以下不恰当的是","options":{"A":"提供备选治疗方案","B":"提出医生推荐的方案","C":"了解患者倾向的治疗方案","D":"替代患者做出治疗决策","E":"协商双方都认可的治疗方案"},"answer":"D"},{"id":38,"question":"38、肢体语言不包括以下哪一项","options":{"A":"面部表情与目光接触","B":"音调音色","C":"身体的直接接触","D":"肢体动作与姿势","E":"手势指令"},"answer":"B"},{"id":39,"question":"39、医患关系中的“医”是指15：595月30日周六","options":{"A":"医师和护士","B":"医疗机构及其管理人员","C":"医技人员","D":"医院后勤人员","E":"以上全部"},"answer":"E"},{"id":40,"question":"40、以下哪项是医生对于医患沟通的正确理解15：595月30日周六","options":{"A":"医生与患者沟通不良主要是医生缺乏足够的时间","B":"沟通能力是先天的，靠后天学习不易改变","C":"医患沟通是一门艺术，需要提高个人综合素质与能力","D":"个人的沟通能力会随着临床经验的积累自然提高","E":"医患沟通是由医生单向性主导的"},"answer":"C"},{"id":41,"question":"41、以下符合临终关怀伦理原则的做法是弃治疗","options":{"A":"想方设法延长病人的生命，以使其获得更长的寿命","B":"研制更加安全可靠的药物，帮助病人安详辞世","C":"由于临终病人生命质量通常都比较低，没有幸福可言，应及早放","D":"努力减轻临终病人的身体疼痛和心理不适，提高其生命质量","E":"以上都不是"},"answer":"D"},{"id":42,"question":"42、在使用辅助检查时，以下哪项是不适宜的","options":{"A":"严格地掌握适应证","B":"应该广泛地依赖辅助检查","C":"有利于提高医生认识疾病的能力","D":"结合临床应用辅助检查手段","E":"应从患者的利益出发决定做什么项目"},"answer":"B"},{"id":43,"question":"43、关于医德评价的方式，以下正确的是15：595月30日周六","options":{"A":"社会习俗、社会舆论和传统信念","B":"传统习俗、个人修养和社会信念","C":"内心信念、传统习俗和社会舆论","D":"社会舆论、传统信念与良好动机","E":"完美效果、社会习俗和内心信念"},"answer":"C"},{"id":44,"question":"44、关于医生的特殊干涉权，不适用的范围有时","options":{"A":"患者要求了解自己疾病的真情，但当了解后不利于诊断治疗时","B":"对精神病患者、意志丧失和自杀未遂等患者拒绝治疗时","C":"患者要求了解自己疾病的真情但有可能产生不良影响时","D":"人体试验，为保守试验机密时","E":"人体试验性治疗时，虽然患者已知情同意，但对一些高危的试验"},"answer":"D"},{"id":45,"question":"45、对医师的业务水平、工作成绩和职业道德状况，依法享有定期考核权的单位是15：595月30日周六","options":{"A":"县级以上人民政府","B":"县级以上人民政府卫生行政部门","C":"县级以上人民政府卫生行政部门委托的机构或组织","D":"医师所在地的医学会","E":"医师所在地的医师学会"},"answer":"C"},{"id":46,"question":"46、世界医学教育联合会《福冈宣言》中指出：所有医生必须学会交流和处理人际关系的技能。缺少以下哪一项，应视为与技术不过关一样，是无能力的表现","options":{"A":"同理心","B":"专业知识","C":"医德高尚","D":"实践技能","E":"技术精湛"},"answer":"A"},{"id":47,"question":"47、人体试验中的医学目的原则中不包括","options":{"A":"为了提高医疗水平，改进诊治和预防措施","B":"为了更好地增进人类的健康","C":"为了对疾病病因学的发病机理的了解","D":"为了获取更多的经济利益","E":"为了更好地维护人类的健康服务"},"answer":"D"},{"id":48,"question":"48、在公正的内容原则中，进行公正分配的根据不包括","options":{"A":"根据个人能力","B":"根据对社会的贡献","C":"根据个人的地位","D":"根据科研价值","E":"根据个人需要"},"answer":"C"},{"id":49,"question":"49、关于医德良心，下述提法中错误的是","options":{"A":"医德良心是对道德情感的深化","B":"医德良心是对道德责任的自觉认识","C":"医德良心是一种自我评价能力","D":"医德良心是一种强烈的道德责任感","E":"医德良心因其不可见而很难确定其对行为的作用"},"answer":"E"},{"id":50,"question":"50、关于尊重原则，以下正确的是们的有些决定","options":{"A":"尊重原则是指尊重那些值得尊重的人和他们的决定","B":"尊重原则是指尊重所有的人和他们的决定","C":"尊重原则不包括尊重那些没到法定年龄的人和他们的决定","D":"尊重原则也包括尊重那些没到法定年龄的人，有时甚至还包括他","E":"尊重原则与有利原则冲突时，绝对要以尊重原则为主"},"answer":"D"}];
+</script>
+<script>
+(function() {
+  var APP_NAME = '智能学习助手';
+  var APP_DESC = '输入想学的知识点，为你匹配相关考题';
+  var messages = [];
+  var inputValue = '';
+  var studied = 0;
+  var isListening = false;
+  var isVoiceSupported = false;
+  var recognition = null;
+
+  try {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      isVoiceSupported = true;
+      recognition = new SR();
+      recognition.lang = 'zh-CN';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+    }
+  } catch (e) {
+    voiceErrorMsg = '浏览器不支持语音识别';
+  }
+  if (!isVoiceSupported && !voiceErrorMsg) {
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua) && ua.indexOf('Safari') === -1) {
+      voiceErrorMsg = '请用 Safari 打开以使用语音';
+    } else {
+      voiceErrorMsg = '当前浏览器不支持语音识别';
+    }
+  }
+
+  function tokenize(text) {
+    var cleaned = text
+      .replace(/[，。！？、；：“”（）【】《》\[\]{}.,!?;:'"()\-\/\\]/g, ' ')
+      .toLowerCase()
+      .trim();
+    var tokens = new Set();
+    for (var i = 0; i < cleaned.length; i++) {
+      var ch = cleaned[i];
+      if (ch !== ' ' && ch.trim()) tokens.add(ch);
+    }
+    var chars = cleaned.replace(/\s+/g, '');
+    for (var i = 0; i < chars.length - 1; i++) {
+      tokens.add(chars.substring(i, i + 2));
+    }
+    for (var i = 0; i < chars.length - 2; i++) {
+      tokens.add(chars.substring(i, i + 3));
+    }
+    return Array.from(tokens);
+  }
+
+  function scoreQuestion(query, question) {
+    var queryTokens = tokenize(query);
+    var qText = (question.id + question.question + Object.values(question.options).join('')).toLowerCase();
+    var qTokens = tokenize(qText);
+    var score = 0;
+    for (var i = 0; i < queryTokens.length; i++) {
+      var qt = queryTokens[i];
+      if (qText.indexOf(qt) !== -1) {
+        score += qt.length >= 3 ? 3 : qt.length >= 2 ? 2 : 1;
+      }
+      if (qTokens.indexOf(qt) !== -1) {
+        score += 0.5;
+      }
+    }
+    return score;
+  }
+
+  function searchQuestions(query, maxResults) {
+    if (!query.trim()) return [];
+    maxResults = maxResults || 1;
+    var scored = ALL_QUESTIONS
+      .map(function(q) { return { q: q, score: scoreQuestion(query, q) }; })
+      .filter(function(item) { return item.score > 0; })
+      .sort(function(a, b) { return b.score - a.score; })
+      .slice(0, maxResults)
+      .map(function(item) { return item.q; });
+    return scored;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderWelcome() {
+    var quickBtns = [
+      ['医疗事故处理相关法律', '医疗事故法律'],
+      ['传染病防治和隔离措施', '传染病防治'],
+      ['医学心理学基础知识', '医学心理学'],
+      ['医师执业资格和考核', '医师执业'],
+      ['麻醉药品和精神药品管理', '药品管理'],
+      ['心理健康和心身疾病', '心身疾病']
+    ];
+    var html = '<div class="welcome">' +
+      '<div class="welcome-icon"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g1)"/><text x="32" y="40" text-anchor="middle" fill="white" font-family="system-ui" font-size="28" font-weight="700">学</text></svg></div>' +
+      '<h2 class="welcome-title">' + APP_DESC + '</h2>' +
+      '<p class="welcome-subtitle">题库已内置，断网也能用</p>' +
+      '<div class="quick-actions">';
+    for (var i = 0; i < quickBtns.length; i++) {
+      html += '<button class="quick-btn" data-query="' + quickBtns[i][0] + '">' + quickBtns[i][1] + '</button>';
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderCard(q) {
+    var keys = Object.keys(q.options);
+    var html = '<div class="quiz-card"><div class="quiz-card-header">' +
+      '<span class="quiz-badge">#' + q.id + '</span>' +
+      '<span class="quiz-type">单选题</span></div>' +
+      '<div class="quiz-question-text">' + escapeHtml(q.question) + '</div>' +
+      '<div class="quiz-options">';
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var value = q.options[key];
+      var isCorrect = key === q.answer;
+      html += '<div class="quiz-option' + (isCorrect ? ' correct' : '') + '">' +
+        '<span class="option-key">' + key + '</span>' +
+        '<span class="option-value">' + escapeHtml(value) + '</span>' +
+        (isCorrect ? '<span class="answer-tag">正确答案</span>' : '') +
+        '</div>';
+    }
+    html += '</div>' +
+      '<div class="answer-reveal correct">正确答案：<strong>' + q.answer + '</strong>' +
+      ' — ' + escapeHtml(q.options[q.answer] || '') + '</div></div>';
+    return html;
+  }
+
+  function renderMessages() {
+    var html = '<div class="messages">';
+    for (var i = 0; i < messages.length; i++) {
+      var msg = messages[i];
+      if (msg.role === 'user') {
+        html += '<div class="message user"><div class="user-bubble">' +
+          '<div class="user-avatar">我</div>' +
+          '<div class="user-text">' + escapeHtml(msg.content) + '</div></div></div>';
+      } else {
+        html += '<div class="message assistant"><div class="assistant-area">' +
+          '<div class="assistant-text"><div class="ai-label">学习助手</div>' +
+          '<div class="ai-text">' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</div></div>';
+        if (msg.questions) {
+          for (var j = 0; j < msg.questions.length; j++) {
+            html += renderCard(msg.questions[j]);
+          }
+        }
+        html += '</div></div>';
+      }
+    }
+    html += '<div id="messagesEnd"></div></div>';
+    return html;
+  }
+
+  function render() {
+    var root = document.getElementById('root');
+    var showWelcome = messages.length === 0;
+    root.innerHTML = '<div class="app-container">' +
+      '<header class="app-header"><div class="header-logo">' +
+        '<div class="logo-icon">学</div>' +
+        '<div><h1 class="header-title">' + APP_NAME + '</h1>' +
+        '<p class="header-subtitle">' + ALL_QUESTIONS.length + ' 道题库 · 已学 ' + studied + '</p></div>' +
+      '</div></header>' +
+      '<main class="chat-area" id="chatArea">' +
+        (showWelcome ? renderWelcome() : renderMessages()) +
+      '</main>' +
+      '<footer class="input-area"><div class="input-container">' +
+        '<textarea class="text-input" id="textInput" placeholder="输入想学的知识点..." rows="1">' + inputValue + '</textarea>' +
+        '<div class="input-actions">' +
+          (isVoiceSupported ?
+            '<button class="voice-btn" id="voiceBtn" title="语音输入"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>'
+            : '<button class="voice-btn voice-unsupported" id="voiceBtn" title="' + voiceErrorMsg + '" style="opacity:0.4;cursor:help"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="9" x2="3" y2="15"/><line x1="21" y1="9" x2="21" y2="15"/></svg></button>'
+          ) +
+          '<button class="send-btn" id="sendBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>' +
+        '</div></div>' +
+        '<div class="input-hint">按 Enter 发送</div>' +
+      '</footer></div>';
+    bindEvents();
+    scrollToBottom();
+  }
+
+  function bindEvents() {
+    var textInput = document.getElementById('textInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var voiceBtn = document.getElementById('voiceBtn');
+    if (textInput) {
+      textInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuiz(textInput.value); }
+      });
+      textInput.addEventListener('input', function() { inputValue = textInput.value; });
+    }
+    if (sendBtn) sendBtn.addEventListener('click', function() { sendQuiz(inputValue); });
+    if (voiceBtn) {
+      if (isVoiceSupported) {
+        voiceBtn.addEventListener('click', handleVoice);
+      } else {
+        voiceBtn.addEventListener('click', function() {
+          alert(voiceErrorMsg || '当前浏览器不支持语音识别，请打字输入或使用 Safari 打开');
+        });
+      }
+    }
+    document.querySelectorAll('.quick-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var q = this.getAttribute('data-query');
+        if (q) sendQuiz(q);
+      });
+    });
+  }
+
+  function sendQuiz(text) {
+    text = (text || '').trim();
+    if (!text) return;
+    messages.push({ role: 'user', content: text });
+    var matched = searchQuestions(text, 1);
+    if (matched.length > 0) {
+      messages.push({ role: 'assistant', content: '为你匹配到一道题目：', questions: matched });
+      studied += matched.length;
+    } else {
+      messages.push({ role: 'assistant', content: '没有匹配到相关题目，换个关键词试试？\n\n提示：试试"传染病"、"心理学"、"医疗事故"、"药品"、"麻醉"等', questions: [] });
+    }
+    inputValue = '';
+    render();
+  }
+
+  function handleVoice() {
+    if (!recognition) return;
+    if (isListening) { recognition.stop(); isListening = false; return; }
+    isListening = true;
+    var btn = document.getElementById('voiceBtn');
+    if (btn) btn.classList.add('listening');
+    recognition.onresult = function(e) {
+      var text = e.results[0][0].transcript;
+      inputValue = text;
+      sendQuiz(text);
+    };
+    recognition.onerror = function() { isListening = false; };
+    recognition.onend = function() {
+      isListening = false;
+      var btn = document.getElementById('voiceBtn');
+      if (btn) btn.classList.remove('listening');
+    };
+    recognition.start();
+  }
+
+  function scrollToBottom() {
+    requestAnimationFrame(function() {
+      var el = document.getElementById('messagesEnd');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
